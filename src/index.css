@@ -68,8 +68,6 @@
   --fx-blur-20: blur(20px);
   --fx-blur-30: blur(30px);
   --fx-blur-12: blur(12px);
-  /* fondo ASCII */
-  --grid: 44px; /* = GRID en AsciiSky.tsx */
   --bg-rgb: 0, 0, 0;
 }
 
@@ -1917,39 +1915,11 @@ body.lunar {
   background: linear-gradient(180deg, rgba(var(--bg-rgb), 0.05) 0%, rgba(var(--bg-rgb), 0.55) 40%, rgba(var(--bg-rgb), 0.78) 100%);
 }
 
-/* 5 · Retícula técnica: 1 px al 3,4 % (≈ +2 niveles sobre la base: perceptible en el aire,
-   ~1-1,5 % detrás del texto por la máscara), celda de 44 px. */
-.atmo-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.034) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.034) 1px, transparent 1px);
-  background-size: var(--grid) var(--grid);
-  -webkit-mask-image: radial-gradient(ellipse 75% 50% at 50% 58%, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.45) 45%, #000 100%);
-  mask-image: radial-gradient(ellipse 75% 50% at 50% 58%, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.45) 45%, #000 100%);
-}
-
-/* 6 · Viñeta: oscurece las esquinas. */
-.atmo-vignette {
-  background: radial-gradient(ellipse 110% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
-}
-
 /* 7 · (Grano retirado en la pasada 3: con mix-blend-mode overlay sobre una base casi negra
    el cambio es < 1 nivel de 8 bits, invisible; costaba una capa de mezcla a pantalla completa
    encima del canvas animado. Medido en resultado.md.) */
 
 @media (min-width: 760px) {
-  .atmo-glow {
-    background: radial-gradient(ellipse 42% 38% at 30% 40%, rgba(255, 255, 255, 0.055), transparent 72%);
-  }
-
-  .atmo-veil {
-    background: linear-gradient(90deg, rgba(var(--bg-rgb), 0.78) 0%, rgba(var(--bg-rgb), 0.55) 40%, rgba(var(--bg-rgb), 0) 62%);
-  }
-
-  .atmo-grid {
-    -webkit-mask-image: radial-gradient(ellipse 40% 50% at 32% 50%, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.45) 50%, #000 100%);
-    mask-image: radial-gradient(ellipse 40% 50% at 32% 50%, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.45) 50%, #000 100%);
-  }
 }
 
 
@@ -1971,130 +1941,10 @@ body.lunar {
 }
 
 @media (max-width: 759px) {
-  :root {
-    --nav-h: 61px;
-  }
-
-  /* La luna ASCII tiene su fila propia entre la insignia y el nombre: caja de 4 celdas (filas 3-6
-     = 132-308 px desde el inicio del hero) y respiro hasta el nombre, que queda en la celda 8. */
-  #hero h1 {
-    margin-top: var(--hero-moon-row);
-  }
-
-  /* Franja propia para el indicador de scroll: no se monta sobre los botones. */
-  .hero {
-    padding-bottom: 7.5rem;
-  }
-
-  /* El velo empieza más abajo: la fila de la luna (arriba) queda despejada y el texto sigue atenuado. */
-  .atmo-veil {
-    background: linear-gradient(180deg, rgba(var(--bg-rgb), 0) 0%, rgba(var(--bg-rgb), 0.08) 34%, rgba(var(--bg-rgb), 0.6) 56%, rgba(var(--bg-rgb), 0.82) 100%);
-  }
-}
-
-/* La retícula CSS arranca donde la del canvas (AsciiSky fija --grid-x al centrarla en el viewport). */
-.atmo-grid {
-  background-position: var(--grid-x, 0px) 0;
-}
-
-@media (min-width: 760px) {
-  /* El indicador de scroll pasa a la esquina inferior derecha —dos celdas del borde, el borde
-     interior de las marcas en L de la luna—: no pisa los botones ni el contador de sección. */
-  .hero-scroll {
-    left: auto;
-    right: 88px;
-    translate: none;
-    transform: none;
-  }
 }
 
 /* Tema lunar: el cielo ASCII sigue legible sobre el fondo claro (los glifos pasan a grafito en
-   AsciiSky.tsx; aquí la retícula y la viñeta cambian de tinta y el velo ya usa --bg-rgb claro). */
-body.lunar .atmo-grid {
-  background-image:
-    linear-gradient(to right, rgba(0, 0, 0, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.07) 1px, transparent 1px);
-}
-
-body.lunar .atmo-vignette {
-  background: radial-gradient(ellipse 110% 90% at 50% 45%, transparent 62%, rgba(0, 0, 0, 0.1) 100%);
-}
-
-/* ===== Glow de las tarjetas: una luz que las recorre de plateado a ámbar =====
-   Idea tomada de la v4 (una luz que pasa por la superficie). Aquí es autónoma —no depende del
-   cursor—, va SIEMPRE por detrás del contenido (z-index negativo dentro de la tarjeta aislada),
-   recortada por el propio radio de la tarjeta, y usa el ámbar que ya existe en la paleta
-   (--color-sls) en vez de un naranja nuevo. Máximo 0,075 de alfa: a plena intensidad el texto
-   de encima conserva su contraste (0,12 es el techo que aguanta 4,5:1 medido en píxeles). Solo se anima `translate` (la tarjeta no se repinta). */
-.glass-card,
-.mission-patch {
-  isolation: isolate; /* la banda queda dentro de la tarjeta y por debajo de su contenido */
-  --glow-amber: 192, 138, 94; /* = --color-sls, el ámbar del sitio */
-  --glow-silver: 226, 232, 240;
-}
-
-.card-glow {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: -1; /* por detrás del contenido de la tarjeta, por delante de su fondo */
-  border-radius: inherit; /* el recorte sigue la esquina redondeada, no corta en seco */
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.card-glow:before {
-  content: "";
-  position: absolute;
-  top: -15%;
-  bottom: -15%;
-  left: 0;
-  width: 62%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(var(--glow-silver), 0.05) 20%,
-    rgba(var(--glow-silver), 0.085) 42%,
-    rgba(var(--glow-amber), 0.095) 68%,
-    rgba(var(--glow-amber), 0.12) 85%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
-  /* Velocidad constante y recorrido continuo: ninguna tarjeta se queda con la luz pegada
-     ni plana durante segundos; entra y sale por los bordes ya desvanecida. */
-  animation: card-glow-sweep 15s linear infinite;
-}
-
-/* Al revés que antes: corre por defecto y solo se pausa fuera del viewport (cardGlow.ts marca
-   data-glow="off"). Así una tarjeta que nadie observa —p. ej. las de la línea de tiempo de
-   Experiencia— barre igual en vez de quedarse con la luz congelada. */
-[data-glow="off"] > .card-glow:before {
-  animation-play-state: paused;
-}
-
-@keyframes card-glow-sweep {
-  from {
-    translate: -100% 0; /* el borde derecho de la banda roza el borde izquierdo de la tarjeta */
-  }
-  to {
-    translate: 162% 0; /* el borde izquierdo de la banda alcanza el borde derecho */
-  }
-}
-
-/* Desfase por posición en la fila (tarjeta hija directa de la retícula o envuelta en su bloque):
-   un tercio de ciclo entre vecinas, así la fila respira en vez de parpadear a la vez. */
-:is(.glass-card, .mission-patch):nth-child(3n + 2) > .card-glow:before,
-:nth-child(3n + 2) > :is(.glass-card, .mission-patch) > .card-glow:before {
-  animation-delay: -5s;
-}
-
-:is(.glass-card, .mission-patch):nth-child(3n) > .card-glow:before,
-:nth-child(3n) > :is(.glass-card, .mission-patch) > .card-glow:before {
-  animation-delay: -10s;
-}
+   AsciiSky.tsx;
 
 /* Lunar: sobre tarjeta blanca el plateado no se ve; la banda va en grafito → ámbar oscuro
    (--color-sls del tema claro), con el mismo techo de alfa. */
@@ -2119,19 +1969,6 @@ body.lunar .card-glow:before {
 }
 
 @keyframes haptic-shake {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  25% {
-    translate: var(--shake, 1px) calc(var(--shake, 1px) * -0.6);
-  }
-  50% {
-    translate: calc(var(--shake, 1px) * -0.8) calc(var(--shake, 1px) * 0.5);
-  }
-  75% {
-    translate: calc(var(--shake, 1px) * 0.6) calc(var(--shake, 1px) * 0.8);
-  }
 }
 
 .haptic-tic {
@@ -2139,36 +1976,7 @@ body.lunar .card-glow:before {
 }
 
 @keyframes haptic-tic {
-  0% {
-    translate: 0 0;
-    scale: 1;
-  }
-  18% {
-    translate: 1.6px -1.2px;
-    scale: 1.035;
-  }
-  45% {
-    translate: -1.2px 0.9px;
-    scale: 0.992;
-  }
-  72% {
-    translate: 0.6px -0.4px;
-    scale: 1.004;
-  }
-  100% {
-    translate: 0 0;
-    scale: 1;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-glow:before,
-  .haptic-count,
-  .haptic-tic {
-    animation: none;
-  }
-
-  .card-glow:before {
-    opacity: 0;
-  }
 }
