@@ -3,17 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-import StarField from './components/StarField'
+import AsciiSky from './components/AsciiSky'
+import { installHaptics } from './components/haptics'
 import ThemeToggle from './components/ThemeToggle'
 import ScrollProgress from './components/ScrollProgress'
-import GrainOverlay from './components/GrainOverlay'
-import MeshGradient from './components/MeshGradient'
 import TelemetryTypewriter from './components/TelemetryTypewriter'
 import TrajectoryLine from './components/TrajectoryLine'
 import HUDBracket from './components/HUDBracket'
 import MagneticButton from './components/MagneticButton'
 import CursorSpotlight from './components/CursorSpotlight'
-import BlueprintGrid from './components/BlueprintGrid'
 import HUDCursor from './components/HUDCursor'
 import SectionCounter from './components/SectionCounter'
 
@@ -176,6 +174,9 @@ export default function App() {
     if (lenis) {
       lenis.on('scroll', ScrollTrigger.update)
     }
+
+    // Hápticos: vibración corta al tocar botones y tarjetas (solo donde el hardware la tiene).
+    return installHaptics()
   }, [])
 
   // GSAP ScrollTrigger setup for section reveals
@@ -262,10 +263,7 @@ export default function App() {
 
   return (
     <div className="app-container" ref={containerRef}>
-      <StarField />
-      <MeshGradient />
-      <BlueprintGrid />
-      <GrainOverlay />
+      <AsciiSky />
       <CursorSpotlight />
       <HUDCursor />
       <StickyNav />

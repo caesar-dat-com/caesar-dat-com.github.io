@@ -5,6 +5,7 @@ export default function HUDCursor() {
   const ref = useRef<HTMLDivElement>(null)
   const [enabled, setEnabled] = useState(false)
   const [locked, setLocked] = useState(false)
+  const [seen, setSeen] = useState(false) // hasta el primer movimiento real no se pinta
   const [coords, setCoords] = useState({ x: 0, y: 0 })
 
   useEffect(() => {
@@ -21,6 +22,7 @@ export default function HUDCursor() {
     let lastReadout = 0
 
     const onMove = (e: MouseEvent) => {
+      setSeen(true)
       target.x = e.clientX
       target.y = e.clientY
       const now = performance.now()
@@ -52,7 +54,12 @@ export default function HUDCursor() {
   if (!enabled) return null
 
   return (
-    <div ref={ref} className={`hud-cursor${locked ? ' is-locked' : ''}`} aria-hidden="true">
+    <div
+      ref={ref}
+      className={`hud-cursor${locked ? ' is-locked' : ''}${seen ? '' : ' is-idle'}`}
+      style={seen ? undefined : { transform: 'translate3d(-200px, -200px, 0)' }}
+      aria-hidden="true"
+    >
       <span className="hud-cursor__ring" />
       <span className="hud-cursor__dot" />
       <span className="hud-cursor__tick hud-cursor__tick--n" />

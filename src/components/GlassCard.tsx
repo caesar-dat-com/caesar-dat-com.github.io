@@ -1,5 +1,6 @@
 import { useRef, useState, useCallback, useEffect, type ReactNode } from 'react'
 import { motion, useMotionValue, useSpring, useTransform, useMotionTemplate } from 'framer-motion'
+import { watchCardGlow } from './cardGlow'
 
 interface GlassCardProps {
   children: ReactNode
@@ -10,6 +11,9 @@ interface GlassCardProps {
 
 export default function GlassCard({ children, delay = 0, className = '', glow = false }: GlassCardProps) {
   const cardRef = useRef<HTMLDivElement>(null)
+
+  // La luz plateado → ámbar solo se anima con la tarjeta cerca del viewport.
+  useEffect(() => (cardRef.current ? watchCardGlow(cardRef.current) : undefined), [])
   const [isHovered, setIsHovered] = useState(false)
   const [isLunar, setIsLunar] = useState(false)
   const [reduced, setReduced] = useState(false)
@@ -117,6 +121,8 @@ export default function GlassCard({ children, delay = 0, className = '', glow = 
         />
       )}
 
+      {/* Glow plateado → ámbar (CSS .card-glow); debajo del contenido */}
+      <span className="card-glow" aria-hidden="true" />
       <div className="relative z-10" style={{ transform: 'translateZ(28px)' }}>{children}</div>
     </motion.div>
   )

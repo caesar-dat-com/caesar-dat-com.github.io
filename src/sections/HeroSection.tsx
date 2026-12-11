@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, Suspense, lazy } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -9,8 +9,6 @@ import TelemetryTypewriter from '../components/TelemetryTypewriter'
 import ParallaxNebula from '../components/ParallaxNebula'
 import AuroraEffect from '../components/AuroraEffect'
 import { Mail, GithubIcon, LinkedinIcon } from '../components/icons'
-
-const MoonScene = lazy(() => import('../components/MoonScene'))
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -103,13 +101,6 @@ export default function HeroSection() {
       <AuroraEffect />
       {/* Parallax Nebula Layers */}
       <ParallaxNebula />
-
-      {/* 3D Moon */}
-      <div className="moon-scene absolute right-0 top-1/2 -translate-y-1/2 w-[300px] h-[300px] md:w-[450px] md:h-[450px] lg:w-[550px] lg:h-[550px] opacity-60 md:opacity-80 pointer-events-none">
-        <Suspense fallback={null}>
-          <MoonScene />
-        </Suspense>
-      </div>
 
       {/* Hero content */}
       <div ref={contentRef} className="relative z-10 mx-auto max-w-5xl px-4 text-center md:text-left">
@@ -209,7 +200,7 @@ export default function HeroSection() {
 
       {/* Scroll indicator */}
       <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        className="hero-scroll absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5, duration: 1 }}

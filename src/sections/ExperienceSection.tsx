@@ -4,12 +4,14 @@ import LaunchTimeline, { TimelineEntry } from '../components/LaunchTimeline'
 import HUDBracket from '../components/HUDBracket'
 import StaggerText from '../components/StaggerText'
 import ScrambleText from '../components/ScrambleText'
+import { counterHaptics } from '../components/haptics'
 
 
 // Animated countdown numbers — uses IntersectionObserver to trigger GSAP tween
 function MissionCountdown({ label, value, suffix = '' }: { label: string; value: number; suffix?: string }) {
   const [displayed, setDisplayed] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
+  const numRef = useRef<HTMLDivElement>(null) // la cifra: es la que tiembla mientras sube
   const hasAnimated = useRef(false)
 
   useEffect(() => {
@@ -22,13 +24,18 @@ function MissionCountdown({ label, value, suffix = '' }: { label: string; value:
         if (entry.isIntersecting && !hasAnimated.current) {
           hasAnimated.current = true
           const obj = { val: 0 }
+          // Hápticos enganchados al conteo que ya existía: micro-temblor amortiguado mientras
+          // sube, pulsos de vibración mínimos y un 'tic' al llegar a la cifra.
+          const feel = counterHaptics(numRef.current)
           gsap.to(obj, {
             val: value,
             duration: 2,
             ease: 'power2.out',
             onUpdate: () => {
               setDisplayed(Math.round(obj.val))
+              feel.update(obj.val / value)
             },
+            onComplete: feel.done,
           })
         }
       },
@@ -45,6 +52,7 @@ function MissionCountdown({ label, value, suffix = '' }: { label: string; value:
   return (
     <div ref={ref} className="text-center">
       <div
+        ref={numRef}
         className="text-4xl md:text-5xl font-bold text-orbital"
         style={{ fontFamily: 'var(--font-heading)' }}
       >

@@ -12,7 +12,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
+          // 'three' retirado: la luna 3D ya no se usa (queda la luna ASCII del fondo).
           'framer-motion': ['framer-motion'],
         },
       },

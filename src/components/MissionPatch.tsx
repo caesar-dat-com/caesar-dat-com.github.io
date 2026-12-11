@@ -1,5 +1,6 @@
 import { type ReactNode, useState, useEffect, useRef, useCallback } from 'react'
 import { motion, useMotionValue, useSpring, useMotionTemplate } from 'framer-motion'
+import { watchCardGlow } from './cardGlow'
 
 interface MissionPatchProps {
   children: ReactNode
@@ -37,6 +38,9 @@ export default function MissionPatch({
   const [isLunar, setIsLunar] = useState(false)
   const [reduced, setReduced] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+
+  // La luz plateado → ámbar solo se anima con la tarjeta cerca del viewport.
+  useEffect(() => (ref.current ? watchCardGlow(ref.current) : undefined), [])
 
   useEffect(() => {
     const check = () => setIsLunar(document.body.classList.contains('lunar'))
@@ -94,6 +98,8 @@ export default function MissionPatch({
       }}
     >
       <span className="trace-border" aria-hidden="true" />
+      {/* Glow plateado → ámbar (CSS .card-glow); debajo del contenido */}
+      <span className="card-glow" aria-hidden="true" />
       {/* Reflejo que sigue al cursor */}
       {!reduced && (
         <motion.div

@@ -29,6 +29,7 @@ export function TimelineEntry({
       <div className={`timeline-dot ${isActive ? 'active' : ''}`} />
       {/* Timeline line extends via CSS */}
       <div className="glass-card p-5 rounded-2xl">
+        <span className="card-glow" aria-hidden="true" />
         {children}
       </div>
     </motion.div>
