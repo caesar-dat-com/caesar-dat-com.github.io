@@ -1,0 +1,11 @@
+{
+  "version": "hades-audio-crystal-v1",
+  "sourceCommit": "2163e92c9b41e8a7db9215f9cc5dcfa149a8f915",
+  "features": [
+    "ascii-loading-crescendo",
+    "microphone-opt-in",
+    "floating-glass-ascii",
+    "continuous-atmosphere",
+    "giant-mobile-sky"
+  ]
+}
