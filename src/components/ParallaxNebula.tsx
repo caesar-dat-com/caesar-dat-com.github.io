@@ -33,8 +33,8 @@ const LAYERS: NebulaLayer[] = [
   {
     id: 'nebula-3',
     cx: '50%', cy: '20%', rx: '350', ry: '150',
-    color1: 'rgba(140,232,218,0.04)',
-    color2: 'rgba(140,232,218,0.015)',
+    color1: 'rgba(201,164,244,0.04)',
+    color2: 'rgba(201,164,244,0.015)',
     speed: 0.7,
   },
 ]

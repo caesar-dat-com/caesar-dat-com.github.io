@@ -6,8 +6,8 @@
 .hades-loader__icon-controls { position:absolute; right:max(20px,env(safe-area-inset-right)); bottom:max(20px,env(safe-area-inset-bottom)); display:flex; gap:9px; opacity:.55; transition:opacity .6s ease; }
 .hades-loader__icon-controls:hover,.hades-loader__icon-controls:focus-within { opacity:1; }
 .hades-loader__icon-controls button { width:36px; height:36px; padding:0; display:grid; place-items:center; cursor:pointer; color:#cbbddd; background:#05070d88; border:1px solid #cdb4e92a; border-radius:50%; transition:color .4s,border-color .4s,background .4s; }
-.hades-loader__icon-controls button[aria-pressed=true] { color:#8ce8da; border-color:#8ce8da66; }
+.hades-loader__icon-controls button[aria-pressed=true] { color:#c9a4f4; border-color:#c9a4f466; }
 .hades-loader__icon-controls button:disabled { opacity:.3; cursor:default; }
-.hades-loader__icon-controls button:focus-visible { outline:2px solid #8ce8da; outline-offset:4px; }
+.hades-loader__icon-controls button:focus-visible { outline:2px solid #c9a4f4; outline-offset:4px; }
 .hades-loader__accessible { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 @media(prefers-reduced-motion:reduce) { .hades-loader,.hades-loader * { transition-duration:.01ms!important; } }

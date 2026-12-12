@@ -19,7 +19,7 @@ export function createCodeBurst(canvas: HTMLCanvasElement, width: number, height
     const i = (y * sample.width + x) * 4
     if (pixels[i] + pixels[i + 1] + pixels[i + 2] < 70) continue
     points.push({ x: x / sample.width, y: y / sample.height,
-      color: pixels[i + 1] > pixels[i] * 1.1 ? '#87eee0' : pixels[i] > 65 ? '#e0b5ed' : '#ec79c5' })
+      color: pixels[i + 1] > pixels[i] * 1.1 ? '#d2adff' : pixels[i] > 65 ? '#e0b5ed' : '#ec79c5' })
   }
   const fallback: CodeTarget = { left: width * .2, top: height * .25, width: width * .6, height: height * .5, delay: 800 }
   const areas = targets.length ? targets : [fallback]
@@ -57,7 +57,7 @@ export function createCodeBurst(canvas: HTMLCanvasElement, width: number, height
         ctx.fillStyle = p.color; ctx.fillText(p.glyph, x * w, y * h)
       }
       const outline = Math.sin(clamp01((time - 1250) / 2900) * Math.PI) * .32
-      ctx.globalAlpha = outline; ctx.fillStyle = '#8ce8da'
+      ctx.globalAlpha = outline; ctx.fillStyle = '#c9a4f4'
       for (const target of areas) {
         const x = target.left / width * w, y = target.top / height * h
         ctx.fillText('+---', x, y)

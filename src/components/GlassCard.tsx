@@ -44,7 +44,7 @@ export default function GlassCard({ children, delay = 0, className = '', glow = 
   const shadowY = useTransform(springRotateX, [-8, 8], [-10, 10])
 
   // Gradientes reactivos — useMotionTemplate sí se re-evalúa en cada frame
-  const glowBg = useMotionTemplate`radial-gradient(340px circle at ${springX}px ${springY}px, rgba(140,232,218,0.08), transparent 65%)`
+  const glowBg = useMotionTemplate`radial-gradient(340px circle at ${springX}px ${springY}px, rgba(201,164,244,0.08), transparent 65%)`
   const sheenBg = useMotionTemplate`radial-gradient(240px circle at ${springX}px ${springY}px, rgba(220,155,205,0.08), transparent 55%)`
   const lunarGlowBg = useMotionTemplate`radial-gradient(320px circle at ${springX}px ${springY}px, rgba(109,63,141,0.06), transparent 62%)`
   const boxShadow = useMotionTemplate`${shadowX}px ${shadowY}px 34px rgba(0,0,0,0.32)`

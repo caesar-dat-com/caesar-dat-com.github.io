@@ -17,8 +17,8 @@
   --color-space-500: #3d354e;
 
   /* --- Hades: the loading sequence carries into the portfolio --- */
-  --color-orbital: var(--hades-cyan);
-  --color-orbital-hover: #b6f7ec;
+  --color-orbital: var(--hades-violet);
+  --color-orbital-hover: #e2c8ff;
   --color-sls: var(--hades-magenta);
   --color-lunar: #f2eaf8;
   --color-titanium: #a79cb7;
@@ -56,15 +56,15 @@
    se compiló con cambios que nunca se subieron a master. */
 
 :root {
-  --hades-cyan: #8ce8da;
+  --hades-violet: #c9a4f4;
   --hades-lilac: #e4cafa;
   --hades-magenta: #dc9bcd;
-  --glow-1: #8ce8da0d;
+  --glow-1: #c9a4f40d;
   --glow-2: #dc9bcd1a;
-  --glow-3: #8ce8da2e;
-  --accent-line: #8ce8da66;
+  --glow-3: #c9a4f42e;
+  --accent-line: #c9a4f466;
   --accent-fill: #dc9bcd14;
-  --btn-fg: #071714;
+  --btn-fg: #21142f;
   --fx-blur-30s: blur(30px) saturate(180%);
   --fx-blur-40s: blur(40px) saturate(180%);
   --fx-blur-10: blur(10px);
@@ -134,13 +134,13 @@ body.lunar {
   --color-lunar-border: #0000001f;
   --color-lunar-text: #282136;
   --color-lunar-text-secondary: #493e58;
-  --color-orbital: #12675f;
-  --color-orbital-hover: #0c514b;
+  --color-orbital: #7442a3;
+  --color-orbital-hover: #5e3186;
   --color-sls: #8b3b79;
-  --glow-1: #12675f0a;
+  --glow-1: #7442a30a;
   --glow-2: #8b3b7914;
-  --glow-3: #12675f24;
-  --accent-line: #12675f55;
+  --glow-3: #7442a324;
+  --accent-line: #7442a355;
   --accent-fill: #8b3b790d;
   --btn-fg: #fff;
   background-color: #f6f3fa;
@@ -151,7 +151,7 @@ body.lunar .app-container:before {
   content: "";
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(120% 80% at 50% 0,#e4cafa30,#0000 55%),radial-gradient(100% 60% at 50% 100%,#8ce8da14,#0000 60%);
+  background: radial-gradient(120% 80% at 50% 0,#e4cafa30,#0000 55%),radial-gradient(100% 60% at 50% 100%,#c9a4f414,#0000 60%);
   position: fixed;
   top: 0;
   right: 0;
@@ -231,7 +231,7 @@ body.lunar ::-webkit-scrollbar-thumb:hover {
   z-index: 0;
   pointer-events: none;
   background: radial-gradient(ellipse 70% 60% at 85% 20%, #e4cafa09, transparent 75%),
-    radial-gradient(ellipse 65% 60% at 10% 80%, #8ce8da05, transparent 70%);
+    radial-gradient(ellipse 65% 60% at 10% 80%, #c9a4f405, transparent 70%);
 }
 
 /* ===== Sticky Nav — Helmet Visor ===== */
@@ -318,7 +318,7 @@ body.lunar .nav-helmet {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(135deg, #8ce8da05, transparent 45%, #dc9bcd08);
+  background: linear-gradient(135deg, #c9a4f405, transparent 45%, #dc9bcd08);
 }
 
 /* Noise border glitch on hover */
@@ -490,7 +490,7 @@ p,
 
 .text-shimmer {
   -webkit-text-fill-color: transparent;
-  background: linear-gradient(90deg,#f2eaf8,var(--hades-lilac) 22%,#f2eaf8 46%,var(--hades-magenta) 66%,var(--hades-cyan) 85%,#f2eaf8) 0 0/200%;
+  background: linear-gradient(90deg,#f2eaf8,var(--hades-lilac) 22%,#f2eaf8 46%,var(--hades-magenta) 66%,var(--hades-violet) 85%,#f2eaf8) 0 0/200%;
   -webkit-background-clip: text;
   background-clip: text;
   animation: 4s linear infinite shimmer;
@@ -498,7 +498,7 @@ p,
 
 body.lunar .text-shimmer {
   -webkit-text-fill-color: transparent;
-  background: linear-gradient(90deg,#282136,#70468c,#282136,#12675f,#282136) 0 0/200%;
+  background: linear-gradient(90deg,#282136,#70468c,#282136,#7442a3,#282136) 0 0/200%;
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -931,7 +931,7 @@ body.lunar .MeshGradient {
 }
 
 .aurora-layer-1 {
-  background: linear-gradient(120deg,#0000 20%,#e4cafa16,#8ce8da0b,#0000 80%);
+  background: linear-gradient(120deg,#0000 20%,#e4cafa16,#c9a4f40b,#0000 80%);
   animation: 12s ease-in-out infinite alternate aurora-drift-1;
 }
 
@@ -941,7 +941,7 @@ body.lunar .MeshGradient {
 }
 
 .aurora-layer-3 {
-  background: linear-gradient(160deg,#0000 10%,#8ce8da0d 30%,#dc9bcd08 60%,#0000 80%);
+  background: linear-gradient(160deg,#0000 10%,#c9a4f40d 30%,#dc9bcd08 60%,#0000 80%);
   animation: 18s ease-in-out infinite alternate aurora-drift-3;
 }
 
@@ -1971,8 +1971,8 @@ body.lunar .card-glow:before {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(18, 103, 95, 0.06) 20%,
-    rgba(18, 103, 95, 0.09) 42%,
+    rgba(116, 66, 163, 0.06) 20%,
+    rgba(116, 66, 163, 0.09) 42%,
     rgba(139, 59, 121, 0.085) 68%,
     rgba(139, 59, 121, 0.11) 85%,
     transparent 100%

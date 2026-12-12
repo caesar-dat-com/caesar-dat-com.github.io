@@ -49,8 +49,8 @@ interface Ink {
 
 /** Tinta del cielo según el tema. En `lunar` (fondo claro) los glifos claros no se ven: pasan a un violeta profundo. */
 const INK: Record<'dark' | 'lunar', Ink> = {
-  dark: { moon: '228,202,250', star: '140,232,218', warm: '220,155,205' },
-  lunar: { moon: '104,77,128', star: '30,107,100', warm: '139,59,121' },
+  dark: { moon: '228,202,250', star: '201,164,244', warm: '220,155,205' },
+  lunar: { moon: '104,77,128', star: '117,69,158', warm: '139,59,121' },
 }
 const FONT_STACK = 'ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace'
 

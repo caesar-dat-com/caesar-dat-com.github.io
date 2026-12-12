@@ -69,7 +69,7 @@ export function createHadesWave(canvas: HTMLCanvasElement, options: Options) {
       const p = (y * 64 + x) * 4
       if (pixels[p + 3] < 85) continue
       const luminance = (pixels[p] * .21 + pixels[p + 1] * .72 + pixels[p + 2] * .07) / 255
-      painter.fillStyle = pixels[p + 1] > pixels[p] * 1.15 ? '#70ede3' : luminance > .65 ? '#e4cafa' : '#ee68c4'
+      painter.fillStyle = pixels[p + 1] > pixels[p] * 1.15 ? '#d2adff' : luminance > .65 ? '#e4cafa' : '#ee68c4'
       painter.globalAlpha = .5 + luminance * .5
       painter.fillText(' .:+*#%@'[Math.min(7, Math.floor(luminance * 8))], x * 5, y * 6)
     }
@@ -117,7 +117,7 @@ export function createHadesWave(canvas: HTMLCanvasElement, options: Options) {
           const y = head - trail * 15
           if (y < 0 || y > viewHeight) continue
           ctx.globalAlpha = rainFade * (1 - trail / 13)
-          ctx.fillStyle = trail === 0 ? '#d3fff4' : col % 4 === 0 ? '#ea72c6' : '#66d8d2'
+          ctx.fillStyle = trail === 0 ? '#f2dfff' : col % 4 === 0 ? '#ea72c6' : '#b68bdf'
           ctx.fillText(glyphs[Math.floor(hash(col * 29 + trail + tick) * glyphs.length)], col * 18, y)
         }
       }
@@ -143,7 +143,7 @@ export function createHadesWave(canvas: HTMLCanvasElement, options: Options) {
       if (formation < 1) {
         // The final falling characters mark the active reconstruction line.
         ctx.globalAlpha = .65 * Math.sin(formation * Math.PI)
-        ctx.fillStyle = col % 2 ? '#f59adb' : '#a9fff1'; ctx.font = '10px ui-monospace, monospace'
+        ctx.fillStyle = col % 2 ? '#f59adb' : '#dfc1ff'; ctx.font = '10px ui-monospace, monospace'
         ctx.fillText('0x' + Math.floor(hash(col * 12 + row + Math.floor(elapsed / 80)) * 65535).toString(16),
           x + tileWidth * .45, y + landed / height * tileHeight - 10)
       }

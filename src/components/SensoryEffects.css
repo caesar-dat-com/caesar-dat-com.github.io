@@ -8,3 +8,5 @@ body[data-audio-active] .sky { filter:brightness(calc(1 + var(--hades-audio-leve
 .aurora-container { position:fixed; }
 .hero-nebula { -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 48%,transparent 100%); mask-image:linear-gradient(180deg,transparent,#000 18%,#000 48%,transparent 100%); }
 @media(prefers-reduced-motion:reduce) { .audio-resonance { display:none; } body[data-audio-active] .sky { filter:none; } }
+
+.effects-trigger[data-audio=on]::after { content:''; position:absolute; top:1px; right:1px; width:6px; height:6px; background:var(--color-sls); border-radius:50%; box-shadow:0 0 9px var(--color-sls); }

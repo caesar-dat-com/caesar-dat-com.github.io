@@ -12,13 +12,13 @@ interface MissionPatchProps {
 }
 
 const statusColors = {
-  active: { bg: 'rgba(140, 232, 218, 0.08)', border: 'rgba(140, 232, 218, 0.32)', text: '#8ce8da', glow: 'rgba(140, 232, 218, 0.22)' },
+  active: { bg: 'rgba(201, 164, 244, 0.08)', border: 'rgba(201, 164, 244, 0.32)', text: '#c9a4f4', glow: 'rgba(201, 164, 244, 0.22)' },
   complete: { bg: 'rgba(220, 155, 205, 0.08)', border: 'rgba(220, 155, 205, 0.3)', text: '#dc9bcd', glow: 'rgba(220, 155, 205, 0.18)' },
   training: { bg: 'rgba(167, 150, 190, 0.08)', border: 'rgba(167, 150, 190, 0.3)', text: '#b7a6cd', glow: 'rgba(167, 150, 190, 0.15)' },
 }
 
 const lunarStatusColors = {
-  active: { bg: '#12675f', border: '#12675f', text: '#ffffff' },
+  active: { bg: '#7442a3', border: '#7442a3', text: '#ffffff' },
   complete: { bg: 'rgba(139, 59, 121, 0.08)', border: 'rgba(139, 59, 121, 0.4)', text: '#8b3b79' },
   training: { bg: '#ffffff', border: 'rgba(0, 0, 0, 0.16)', text: '#62546f' },
 }

@@ -45,7 +45,7 @@ export default function ScrollProgress() {
     }
   }, [])
 
-  // Keep the same cyan → magenta relationship as the Hades loading scene.
+  // Keep the same lilac → magenta relationship as the Hades loading scene.
   // CSS variables also carry the darker, readable equivalents in lunar mode.
   const t = Math.min(velocity / 2, 1) // normalize 0-1
   const barColor = `color-mix(in srgb, var(--color-orbital) ${Math.round((1 - t) * 100)}%, var(--color-sls))`

@@ -28,7 +28,7 @@ La carga no muestra títulos, porcentajes ni mensajes. Sus tres controles son ic
 
 La háptica reutiliza el módulo existente: pulsos breves después de un gesto del usuario, en dispositivos compatibles, con opción de desactivación. Los cuadros ASCII se calculan una sola vez. Las partículas tienen un límite de 1.200 en escritorio y 650 en móvil; los recursos y los observadores de construcción se liberan al repetir o desmontar la escena.
 
-La identidad de Hades continúa después de la carga: cian en controles y señales activas, lila en títulos y luna ASCII, magenta en estados y reflejos de las tarjetas. El modo claro usa equivalentes más oscuros de esos acentos para conservar la legibilidad.
+La identidad de Hades continúa después de la carga: lila en controles, señales activas, títulos y luna ASCII, y magenta en estados y reflejos de las tarjetas. El modo claro usa equivalentes más oscuros de esos acentos para conservar la legibilidad.
 
 Validación:
 
@@ -41,7 +41,7 @@ node --test tests/hades-wave.test.mjs
 
 La luna ASCII conserva su rotación y alterna, en un ciclo de 92 segundos, con un ojo que mira y parpadea, una boca dentada que se abre y cierra, un pentagrama de invocación y dos animaciones ASCII de Hades (GIF 07 y 16). Cada transformación se funde durante 2,2 segundos y regresa periódicamente a la luna. El ojo combina miradas autónomas con la posición del puntero. Los dibujos usan la máscara de contenido existente para no tapar textos ni tarjetas.
 
-El botón orbital del menú permite adelantar la forma del cielo, pausar/reanudarlo y desactivar la háptica. Las preferencias se guardan localmente. Los enlaces, botones, tarjetas y etiquetas responden con una onda visual; los toques y cambios de sección añaden pulsos breves en dispositivos compatibles después de un gesto. Se respeta el movimiento reducido y se libera todo al desmontar.
+El botón orbital del menú permite adelantar la forma del cielo, pausar/reanudarlo y desactivar la háptica donde existe Vibrate API. Si no existe, muestra «Vibración no disponible». Las preferencias se guardan localmente. Los enlaces, botones, tarjetas y etiquetas responden con una onda visual; los toques y cambios de sección añaden pulsos breves en dispositivos compatibles después de un gesto. Se respeta el movimiento reducido y se libera todo al desmontar.
 
 Para inspección visual se admiten `/?sky=eye`, `/?sky=mouth`, `/?sky=invocation` y `/?sky=hades`. El control de siguiente forma vuelve al ciclo automático.
 
@@ -49,10 +49,12 @@ En móvil, el cielo conserva un disco gigante en el lateral derecho, parcialment
 
 ## Sonido, cristal y crescendo
 
-El menú orbital permite activar el micrófono con permiso explícito del navegador. Web Audio analiza amplitud y ataques del sonido localmente, sin MediaRecorder ni envío de audio. Los ataques producen destellos suaves y pulsos hápticos espaciados al menos 480 ms. Apagar, cancelar, pausar efectos, ocultar la página o activar movimiento reducido libera las pistas y el contexto. El estado del micrófono nunca se persiste ni se activa automáticamente.
+El micrófono se solicita al entrar, con permiso del navegador, y conserva la captura al pasar de la carga al portfolio. El menú orbital y el icono de la carga permiten apagarlo o reconectarlo. Web Audio analiza amplitud y ataques del sonido localmente, sin MediaRecorder ni envío de audio. Los ataques producen destellos suaves y pulsos hápticos espaciados al menos 480 ms. Apagar, cancelar, pausar efectos, ocultar la página o activar movimiento reducido libera las pistas y el contexto. La preferencia de apagado se guarda localmente y se respeta al volver. Si Safari mantiene suspendido AudioContext hasta un gesto, la petición de captura no queda bloqueada esperando resume(): el primer toque reanuda el análisis. No se graba ni se transmite audio.
 
 Las tarjetas GlassCard y MissionPatch tienen un botón para romperse en polígonos de cristal y ASCII extraído de su contenido. Conservan su espacio, desactivan sus enlaces mientras están rotas y mantienen los fragmentos flotando hasta reconstruirse. Hay un máximo de cuatro campos flotantes. Se pueden restaurar una a una o desde el menú; repetir la entrada también las restaura. El modo de movimiento reducido oculta esta interacción.
 
 La carga emite pulsos que crecen de 4 a 32 ms y acortan su separación de 780 a 170 ms hasta un patrón de estallido. Requiere un gesto del usuario y un dispositivo/navegador con Vibrate API. La API controla duración y pausas, no la potencia física del motor. Se conserva la opción de apagar la háptica.
 
 La aurora usa una capa fija compartida por toda la página; las nebulosas de la cabecera terminan con transparencia para evitar la franja de separación.
+
+Safari en iPhone no ofrece Vibrate API: no se promete vibración física en ese navegador. Los destellos y la interacción visual permanecen disponibles. Toda la paleta ASCII y de interfaz usa violeta, lila y magenta, sin los anteriores acentos verdes.
