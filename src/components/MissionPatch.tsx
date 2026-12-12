@@ -1,3 +1,4 @@
+import CardShatter from './CardShatter'
 import { type ReactNode, useState, useEffect, useRef, useCallback } from 'react'
 import { motion, useMotionValue, useSpring, useMotionTemplate } from 'framer-motion'
 import { watchCardGlow } from './cardGlow'
@@ -11,15 +12,15 @@ interface MissionPatchProps {
 }
 
 const statusColors = {
-  active: { bg: 'rgba(255, 255, 255, 0.08)', border: 'rgba(255, 255, 255, 0.32)', text: '#ffffff', glow: 'rgba(255, 255, 255, 0.22)' },
-  complete: { bg: 'rgba(192, 138, 94, 0.08)', border: 'rgba(192, 138, 94, 0.3)', text: '#c08a5e', glow: 'rgba(192, 138, 94, 0.18)' },
-  training: { bg: 'rgba(124, 130, 140, 0.08)', border: 'rgba(124, 130, 140, 0.3)', text: '#7c828c', glow: 'rgba(124, 130, 140, 0.15)' },
+  active: { bg: 'rgba(140, 232, 218, 0.08)', border: 'rgba(140, 232, 218, 0.32)', text: '#8ce8da', glow: 'rgba(140, 232, 218, 0.22)' },
+  complete: { bg: 'rgba(220, 155, 205, 0.08)', border: 'rgba(220, 155, 205, 0.3)', text: '#dc9bcd', glow: 'rgba(220, 155, 205, 0.18)' },
+  training: { bg: 'rgba(167, 150, 190, 0.08)', border: 'rgba(167, 150, 190, 0.3)', text: '#b7a6cd', glow: 'rgba(167, 150, 190, 0.15)' },
 }
 
 const lunarStatusColors = {
-  active: { bg: '#000000', border: '#000000', text: '#ffffff' },
-  complete: { bg: 'rgba(138, 90, 51, 0.08)', border: 'rgba(138, 90, 51, 0.4)', text: '#7a4d29' },
-  training: { bg: '#ffffff', border: 'rgba(0, 0, 0, 0.16)', text: '#6a6a70' },
+  active: { bg: '#12675f', border: '#12675f', text: '#ffffff' },
+  complete: { bg: 'rgba(139, 59, 121, 0.08)', border: 'rgba(139, 59, 121, 0.4)', text: '#8b3b79' },
+  training: { bg: '#ffffff', border: 'rgba(0, 0, 0, 0.16)', text: '#62546f' },
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -39,7 +40,7 @@ export default function MissionPatch({
   const [reduced, setReduced] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
-  // La luz plateado → ámbar solo se anima con la tarjeta cerca del viewport.
+  // La luz cian → magenta solo se anima con la tarjeta cerca del viewport.
   useEffect(() => (ref.current ? watchCardGlow(ref.current) : undefined), [])
 
   useEffect(() => {
@@ -97,8 +98,9 @@ export default function MissionPatch({
         ...(reduced ? {} : { transformPerspective: 900, rotateX: srx, rotateY: sry }),
       }}
     >
+      <CardShatter cardRef={ref} />
       <span className="trace-border" aria-hidden="true" />
-      {/* Glow plateado → ámbar (CSS .card-glow); debajo del contenido */}
+      {/* Glow cian → magenta (CSS .card-glow); debajo del contenido */}
       <span className="card-glow" aria-hidden="true" />
       {/* Reflejo que sigue al cursor */}
       {!reduced && (
@@ -108,7 +110,7 @@ export default function MissionPatch({
         />
       )}
 
-      <div className="relative z-10" style={{ transform: reduced ? undefined : 'translateZ(30px)' }}>
+      <div data-card-content className="relative z-10" style={{ transform: reduced ? undefined : 'translateZ(30px)' }}>
         {missionId && (
           <div
             className="mb-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-mono uppercase tracking-widest"

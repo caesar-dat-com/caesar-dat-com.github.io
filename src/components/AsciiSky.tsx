@@ -1,4 +1,8 @@
+import { CRYSTAL_CHANGE_EVENT } from './crystalField'
 import { useEffect, useRef } from 'react'
+import { skySceneAt, nextSkyTime, sampleSkyShape, eyePose, SCENE_SEQUENCE, type SkyScene } from './skyScenes'
+import { createSkyHades } from './skyHades'
+import { getEffectsPreferences, EFFECTS_EVENT, SKY_NEXT_EVENT } from './effectsPreferences'
 
 /**
  * Fondo ASCII del sitio, generado en runtime sobre un único <canvas> fijo.
@@ -43,10 +47,10 @@ interface Ink {
   warm: string
 }
 
-/** Tinta del cielo según el tema. En `lunar` (fondo claro) los glifos claros no se ven: pasan a un grafito cálido. */
+/** Tinta del cielo según el tema. En `lunar` (fondo claro) los glifos claros no se ven: pasan a un violeta profundo. */
 const INK: Record<'dark' | 'lunar', Ink> = {
-  dark: { moon: '222,216,204', star: '236,236,240', warm: '238,196,146' },
-  lunar: { moon: '88,84,80', star: '96,92,88', warm: '150,104,62' },
+  dark: { moon: '228,202,250', star: '140,232,218', warm: '220,155,205' },
+  lunar: { moon: '104,77,128', star: '30,107,100', warm: '139,59,121' },
 }
 const FONT_STACK = 'ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace'
 
@@ -465,6 +469,10 @@ export default function AsciiSky() {
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let reduced = motionQuery.matches
+    let paused = !getEffectsPreferences().motion
+    let sceneTime = 0, sceneOffset = 0, lastNext = -Infinity, wasDynamic = false
+    const requested = new URLSearchParams(window.location.search).get('sky')
+    let forcedScene = (['moon','eye','mouth','invocation','hades'].includes(requested || '') ? requested : null) as SkyScene | null
 
     let W = 0
     let H = 0
@@ -488,6 +496,7 @@ export default function AsciiSky() {
     let moonBase = 1
     let mChar = new Uint8Array(0)
     let mAlpha = new Uint8Array(0)
+    let baseChar = new Uint8Array(0), baseAlpha = new Uint8Array(0), mTint = new Uint8Array(0)
     let mR0 = 0
     let mR1 = 0
     let mC0 = 0
@@ -497,6 +506,7 @@ export default function AsciiSky() {
     let bloom: HTMLCanvasElement | null = null
     let atlas: HTMLCanvasElement | null = null
     let atlasWarm: HTMLCanvasElement | null = null
+    let atlasCool: HTMLCanvasElement | null = null
     let ink: Ink = INK.dark
     let inkBoost = 1
     let scrollY = 0
@@ -521,7 +531,7 @@ export default function AsciiSky() {
     let frame = 0
     let costAcc = 0
     let costN = 0
-    const t0 = performance.now()
+    const skyHades = createSkyHades(() => { shadeDirty = true; redrawIfStatic() })
     const ptr = { x: 0, y: 0, tx: 0, ty: 0 }
 
     function layout() {
@@ -550,6 +560,7 @@ export default function AsciiSky() {
 
       atlas = makeAtlas(ink.moon)
       atlasWarm = makeAtlas(ink.warm)
+      atlasCool = makeAtlas(ink.star)
       shadeDirty = true
       placeArt()
       stars = buildStars(W, H)
@@ -647,22 +658,12 @@ export default function AsciiSky() {
       const inkRects = heroInk()
       let found = false
       if (narrow) {
-        // Móvil: fila propia entre la insignia y el nombre (index.css la reserva con margin-top en h1).
-        const hero = document.querySelector<HTMLElement>('#hero')
-        const heroTop = hero ? hero.getBoundingClientRect().top + window.scrollY : 0
-        outer: for (let radius = 78; radius >= 44; radius -= 4) {
-          for (let dy = 0; dy <= 420; dy += 10) {
-            for (const cy of [heroTop + 220 - dy, heroTop + 220 + dy]) {
-              if (cy - radius < NAV_H || cy + radius > H - 12) continue
-              if (artFits(radius, W / 2, cy, inkRects)) {
-                setArt(radius, W / 2, cy)
-                found = true
-                break outer
-              }
-            }
-          }
-        }
-        moonBase = 0.85
+        // Móvil: disco gigante lateral, parcialmente fuera de pantalla. La máscara de
+        // texto y tarjetas mantiene la lectura sin reservar una fila para la ilustración.
+        const radius = Math.min(Math.max(210, W * .68), H * .43)
+        setArt(radius, W * .88, Math.max(NAV_H + radius * .88, H * .41))
+        found = true
+        moonBase = .8
       } else {
         moonBase = 1
         const maxR = Math.min(H * 0.28, W * 0.16)
@@ -734,6 +735,7 @@ export default function AsciiSky() {
 
       // 2) Tarjetas: su forma real (border-radius) marca la zona de vidrio.
       for (const el of document.querySelectorAll<HTMLElement>(SHAPE_SEL)) {
+        if (el.dataset.shattered) continue
         const r = el.getBoundingClientRect()
         if (r.width < 4 || r.height < 4) continue
         fillRounded(data, gw, gh, r.left, r.top + sy, r.width, r.height, cornerRadii(el, r.width, r.height), CARD_KEEP)
@@ -807,6 +809,10 @@ export default function AsciiSky() {
         mChar = new Uint8Array(wrow * (r1 - r0))
         mAlpha = new Uint8Array(mChar.length)
       }
+      mChar.fill(0); mAlpha.fill(0)
+      if (baseChar.length !== mChar.length) {
+        baseChar = new Uint8Array(mChar.length); baseAlpha = new Uint8Array(mChar.length); mTint = new Uint8Array(mChar.length)
+      }
       colGx = new Int32Array(wrow)
       for (let col = 0; col < wrow; col++) colGx[col] = ((colX[c0 + col] + cw * 0.5) / MASK_CELL) | 0
 
@@ -871,9 +877,47 @@ export default function AsciiSky() {
           glyphs++
         }
       }
+      baseChar.set(mChar); baseAlpha.set(mAlpha)
       skyStats.glyphs = glyphs
       cleanDirty = true
       layerScroll = -2
+    }
+
+    function shadeScene(t: number) {
+      if (moonR <= 0) return
+      const state = reduced ? { ...skySceneAt(0), kind: 'moon' as SkyScene, from: 'moon' as SkyScene, mix: 1 } :
+        forcedScene ? { ...skySceneAt(t), kind: forcedScene, from: forcedScene, mix: 1, localTime: t } : skySceneAt(t + sceneOffset)
+      if (canvas!.dataset.scene !== state.kind) canvas!.dataset.scene = state.kind
+      canvas!.dataset.sceneMix = state.mix.toFixed(2)
+      const dynamic = state.kind !== 'moon' || (state.mix < 1 && state.from !== 'moon')
+      if (!dynamic) {
+        if (wasDynamic && baseChar.length === mChar.length) {
+          mChar.set(baseChar); mAlpha.set(baseAlpha); mTint.fill(0); cleanDirty = true; layerScroll = -2
+        }
+        wasDynamic = false; return
+      }
+      wasDynamic = true; mTint.fill(0)
+      const pose = eyePose(state.localTime, ptr.x, ptr.y)
+      canvas!.dataset.blink = pose.opening.toFixed(3)
+      const previousDuration = SCENE_SEQUENCE[(state.index - 1 + SCENE_SEQUENCE.length) % SCENE_SEQUENCE.length].duration
+      const wrow = mC1 - mC0
+      for (let row = mR0; row < mR1; row++) for (let col = 0; col < wrow; col++) {
+        const k = (row - mR0) * wrow + col
+        const x = (colX[mC0 + col] + cw * .5 - moonX) / moonR
+        const y = (rowY[row] + ch * .5 - moonY) / moonR
+        if (x * x + y * y > 1) { mChar[k] = 0; mAlpha[k] = 0; continue }
+        const moon = baseChar[k] / 9 * baseAlpha[k] / Math.max(1, 255 * moonBase)
+        const sample = (kind: SkyScene, time: number) => kind === 'moon' ? moon : kind === 'hades' ?
+          skyHades.ready ? Math.max(moon * .12, skyHades.sample(x, y, time, state.cycle)) : moon :
+          sampleSkyShape(kind, x, y, time, ptr.x, ptr.y)
+        const value = (1 - state.mix) * sample(state.from, state.localTime + previousDuration) + state.mix * sample(state.kind, state.localTime)
+        mChar[k] = value < .035 ? 0 : Math.max(1, Math.min(9, Math.round(Math.pow(value, .65) * 9)))
+        mAlpha[k] = Math.round(Math.pow(Math.min(1, Math.max(0, value)), .55) * 255 * moonBase)
+        if (state.kind === 'invocation') mTint[k] = x * x + y * y < .64 ? 1 : 2
+        else if (state.kind === 'eye' && Math.hypot(x - pose.x, y - pose.y) < .33) mTint[k] = 2
+        else if ((row + col) % 9 === 0) mTint[k] = 1
+      }
+      cleanDirty = true; layerScroll = -2
     }
 
     /** Rectángulo (px CSS) del lienzo donde vive el disco, con una celda de margen. */
@@ -922,7 +966,8 @@ export default function AsciiSky() {
           if (v === 0) continue
           v = data ? ((v * data[rowOff + colGx[col]]) / 2712) | 0 : (v / 10.7) | 0
           if (v === 0) continue
-          g.drawImage(atlas!, v * aw, mChar[k] * ah, aw, ah, colX[mC0 + col] - rect[0], y, awD, ahD)
+          const sheet = mTint[k] === 1 ? atlasWarm! : mTint[k] === 2 ? atlasCool! : atlas!
+          g.drawImage(sheet, v * aw, mChar[k] * ah, aw, ah, colX[mC0 + col] - rect[0], y, awD, ahD)
         }
       }
     }
@@ -1088,7 +1133,8 @@ export default function AsciiSky() {
       const started = performance.now()
       const dt = lastDraw ? Math.min(0.1, (now - lastDraw) / 1000) : 0.05
       lastDraw = now
-      const t = reduced ? 0 : (now - t0) / 1000
+      if (!reduced && !paused && !document.hidden) sceneTime += dt
+      const t = reduced ? 0 : sceneTime
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx!.clearRect(0, 0, W, H)
 
@@ -1101,9 +1147,10 @@ export default function AsciiSky() {
       const k = reduced ? 0 : 1 - Math.pow(0.955, dt * 60)
       ptr.x += (ptr.tx - ptr.x) * k
       ptr.y += (ptr.ty - ptr.y) * k
-      drawStars(t, dt)
+      shadeScene(t)
+      drawStars(t, paused ? 0 : dt)
       drawMoon()
-      drawMeteors(dt)
+      drawMeteors(paused ? 0 : dt)
 
       // Resolución adaptativa: si un cuadro cuesta más de ~11 ms, celdas más grandes.
       if (!reduced) {
@@ -1133,7 +1180,7 @@ export default function AsciiSky() {
     function start() {
       cancelAnimationFrame(raf)
       raf = 0
-      if (reduced || document.hidden) {
+      if (reduced || paused || document.hidden) {
         draw(performance.now()) // fotograma estático
         return
       }
@@ -1173,12 +1220,13 @@ export default function AsciiSky() {
       ptr.tx = (e.clientX / W - 0.5) * 2
       ptr.ty = (e.clientY / H - 0.5) * 2
     }
-    // Tema: en `lunar` la tinta pasa a grafito cálido para que el cielo siga legible sobre fondo claro.
+    // Tema: en `lunar` la tinta pasa a violeta profundo para que el cielo siga legible sobre fondo claro.
     const onTheme = () => {
       ink = document.body.classList.contains('lunar') ? INK.lunar : INK.dark
       inkBoost = ink === INK.lunar ? 1.5 : 1
       atlas = makeAtlas(ink.moon)
       atlasWarm = makeAtlas(ink.warm)
+      atlasCool = makeAtlas(ink.star)
       bloom = makeBloom(dpr, ink.star)
       cleanDirty = true
       layerScroll = -2
@@ -1187,6 +1235,13 @@ export default function AsciiSky() {
     const themeObserver = new MutationObserver(onTheme)
     themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] })
 
+    const onEffects = () => { paused = !getEffectsPreferences().motion; lastDraw = 0; start() }
+    const onNext = () => {
+      if (reduced || performance.now() - lastNext < 1500) return
+      lastNext = performance.now(); forcedScene = null
+      sceneOffset = nextSkyTime(sceneTime + sceneOffset) - sceneTime
+      if (paused) { sceneTime += 2.3; redrawIfStatic() }
+    }
     const onVisibility = () => start()
     const onMotion = () => {
       reduced = motionQuery.matches
@@ -1212,6 +1267,9 @@ export default function AsciiSky() {
       animT = window.setTimeout(scheduleMask, 250)
     }
 
+    window.addEventListener(CRYSTAL_CHANGE_EVENT, scheduleMask)
+    window.addEventListener(EFFECTS_EVENT, onEffects)
+    window.addEventListener(SKY_NEXT_EVENT, onNext)
     window.addEventListener('resize', onResize)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('pointermove', onPointer, { passive: true })
@@ -1223,11 +1281,15 @@ export default function AsciiSky() {
       window.clearTimeout(settle)
       window.clearTimeout(maskIdle)
       window.clearTimeout(animT)
+      skyHades.destroy()
       themeObserver.disconnect()
       ro.disconnect()
       cancelAnimationFrame(raf)
       cancelAnimationFrame(pendingStatic)
       cancelAnimationFrame(maskPending)
+      window.removeEventListener(CRYSTAL_CHANGE_EVENT, scheduleMask)
+      window.removeEventListener(EFFECTS_EVENT, onEffects)
+      window.removeEventListener(SKY_NEXT_EVENT, onNext)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('pointermove', onPointer)

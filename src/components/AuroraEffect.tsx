@@ -19,7 +19,7 @@ export default function AuroraEffect() {
   if (isLunar || prefersReduced) return null
 
   return (
-    <div className="aurora-container pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div className="aurora-container pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
       <div className="aurora-layer aurora-layer-1" />
       <div className="aurora-layer aurora-layer-2" />
       <div className="aurora-layer aurora-layer-3" />

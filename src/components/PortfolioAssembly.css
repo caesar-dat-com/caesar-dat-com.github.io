@@ -1,0 +1,17 @@
+.portfolio--waiting { visibility: hidden; }
+.app-container .portfolio-code-unit { opacity: 0; }
+.app-container .portfolio-code-unit.portfolio-code-arriving {
+  animation: portfolio-code-assemble 1500ms cubic-bezier(.2,.75,.25,1) var(--code-delay, 0ms) both;
+}
+.app-container .portfolio-code-unit.portfolio-code-complete { clip-path: none; opacity: 1; }
+@keyframes portfolio-code-assemble {
+  from { clip-path:inset(0 100% 0 0); opacity:0; }
+  to { clip-path:inset(-30px -30px -30px -30px); opacity:1; }
+}
+.hades-loader--assembling { background:transparent; }
+.hades-loader--assembling .hades-loader__grid,
+.hades-loader--assembling .hades-loader__vignette { opacity:0; transition:opacity 1.5s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .app-container .portfolio-code-unit,
+  .app-container .portfolio-code-unit.portfolio-code-arriving { clip-path: none; opacity: 1; animation: none; filter: none; }
+}

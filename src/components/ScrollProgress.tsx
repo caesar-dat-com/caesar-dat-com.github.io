@@ -45,14 +45,11 @@ export default function ScrollProgress() {
     }
   }, [])
 
-  // Color interpolation based on velocity
-  // Lento (0) = blanco orbital, rápido (>2) = cobre SLS (#c08a5e)
+  // Keep the same cyan → magenta relationship as the Hades loading scene.
+  // CSS variables also carry the darker, readable equivalents in lunar mode.
   const t = Math.min(velocity / 2, 1) // normalize 0-1
-  const r = Math.round(255 + t * (192 - 255))
-  const g = Math.round(255 + t * (138 - 255))
-  const b = Math.round(255 + t * (94 - 255))
-  const barColor = `rgb(${r}, ${g}, ${b})`
-  const glowColor = `rgba(${r}, ${g}, ${b}, 0.6)`
+  const barColor = `color-mix(in srgb, var(--color-orbital) ${Math.round((1 - t) * 100)}%, var(--color-sls))`
+  const glowColor = `color-mix(in srgb, ${barColor} 45%, transparent)`
 
   return (
     <div
@@ -64,7 +61,7 @@ export default function ScrollProgress() {
         style={{
           width: `${progress * 100}%`,
           background: barColor,
-          boxShadow: `0 0 8px ${glowColor}, 0 0 20px ${glowColor.replace('0.6', '0.3')}`,
+          boxShadow: `0 0 8px ${glowColor}, 0 0 20px ${glowColor}`,
         }}
       />
     </div>

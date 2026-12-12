@@ -1,0 +1,21 @@
+.card-fracture-controls { position:absolute; right:10px; top:10px; z-index:30; }
+.card-fracture-button { display:flex; align-items:center; justify-content:center; gap:9px; width:34px; height:34px; border:1px solid var(--color-glass-border); border-radius:50%; color:var(--color-orbital); background:var(--color-space-800); cursor:pointer; opacity:.55; transition:opacity .3s,border-color .3s,box-shadow .3s; }
+.card-fracture-button:hover,.card-fracture-button:focus-visible { opacity:1; border-color:var(--color-orbital); box-shadow:0 0 18px var(--glow-2); outline:2px solid var(--color-orbital); outline-offset:3px; }
+[data-shattered=true] { background:transparent!important; border-color:transparent!important; box-shadow:none!important; }
+[data-shattered=true]::before,[data-shattered=true]::after,[data-shattered=true] > :not(.card-fracture-controls) { visibility:hidden!important; }
+[data-shattered=true] .card-fracture-controls { inset:0; display:grid; place-items:center; visibility:visible!important; }
+[data-shattered=true] .card-fracture-button { width:auto; height:40px; padding:0 16px; border-radius:25px; opacity:.8; font:11px var(--font-body); }
+.crystal-field { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:45; perspective:1000px; }
+.crystal-piece { position:absolute; pointer-events:none; animation:crystal-launch 1.25s cubic-bezier(.12,.74,.22,1) both; }
+.crystal-shard { width:76px; height:114px; margin-left:-38px; margin-top:-57px; }
+.crystal-shard__glass { width:100%; height:100%; animation:crystal-drift var(--duration) ease-in-out var(--delay) infinite alternate; filter:drop-shadow(0 0 9px var(--glow-2)); }
+.crystal-shard svg { width:100%; height:100%; }
+.crystal-shard pre { position:absolute; inset:30% 18%; color:var(--color-lunar); opacity:.45; font:8px/1.55 monospace; margin:0; }
+.crystal-ascii { color:var(--color-orbital); font:11px monospace; opacity:.65; }
+.crystal-ascii > span { display:block; animation:crystal-drift var(--duration) ease-in-out var(--delay) infinite alternate; }
+.crystal-ascii:nth-child(3n) { color:var(--color-sls); }
+@keyframes crystal-launch { from { opacity:0; transform:translate(0,0) rotate(0deg) scale(.35); } to { opacity:1; transform:translate(var(--dx),var(--dy)) rotate(var(--turn)) scale(1); } }
+@keyframes crystal-drift { from { translate:0 0; rotate:0deg; } to { translate:7px calc(-1*var(--drift)); rotate:7deg; } }
+body[data-effects-paused=true] .crystal-shard__glass,body[data-effects-paused=true] .crystal-ascii > span { animation-play-state:paused; }
+@media(max-width:600px) { .crystal-shard { width:64px; height:96px; } }
+@media(prefers-reduced-motion:reduce) { .card-fracture-controls,.crystal-field { display:none; } }

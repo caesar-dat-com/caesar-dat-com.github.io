@@ -1,3 +1,5 @@
+import { getEffectsPreferences } from './effectsPreferences'
+
 /**
  * Hápticos del portafolio: vibración corta donde el hardware la tiene + micro-temblor de contadores.
  *
@@ -18,13 +20,14 @@ const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Vibración corta. Devuelve false si el dispositivo no la tiene, si se redujo el movimiento o si se agotó el techo. */
-export function haptic(pattern: number | number[]): boolean {
+export function haptic(pattern: number | number[], priority = false): boolean {
   if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false
-  if (reducedMotion()) return false
+  if (reducedMotion() || !getEffectsPreferences().haptics) return false
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return false
   const now = performance.now()
   const total = (Array.isArray(pattern) ? pattern : [pattern]).reduce((a, b) => a + b, 0)
   if (now - budget.last > WINDOW_MS) budget.used = 0
-  if (now - budget.last < MIN_GAP_MS || budget.used + total > MAX_TOTAL_MS) return false
+  if ((!priority && now - budget.last < MIN_GAP_MS) || budget.used + total > MAX_TOTAL_MS) return false
   budget.last = now
   budget.used += total
   try {
@@ -34,20 +37,53 @@ export function haptic(pattern: number | number[]): boolean {
   }
 }
 
-/** Elementos cuyo toque vibra (9 ms): botones y tarjetas. */
-const TAP_SELECTOR = 'button, a.btn-orbital, a.btn-ghost, .glass-card, .mission-patch, .skill-orbit'
-
-/** Vibración al tocar. Solo en tacto: con ratón no hay motor que hacer vibrar. Devuelve la función de limpieza. */
+/** Delegated feedback for navigation, links, cards and skill tags throughout the site. */
+const TAP_SELECTOR = 'button, a[href], .glass-card, .mission-patch, .skill-orbit, .soft-skill-tag'
 export function installHaptics(): () => void {
   if (typeof window === 'undefined') return () => {}
-  const onTouch = (event: PointerEvent) => {
-    if (event.pointerType !== 'touch') return
-    const target = event.target instanceof Element ? event.target : null
-    if (!target || !target.closest(TAP_SELECTOR)) return
-    haptic(9)
+  let activated = false, lastSection = '', lastArrival = -Infinity
+  const timers = new Set<number>()
+  const temporary = new Set<HTMLElement>()
+  const positioned = new Map<HTMLElement, string>()
+  const pulse = (element: HTMLElement, x: number, y: number) => {
+    if (reducedMotion()) return
+    const ripple = document.createElement('span'); ripple.className = 'hades-touch-ripple'
+    ripple.setAttribute('aria-hidden', 'true'); ripple.textContent = '*'
+    if (getComputedStyle(element).position === 'static') { positioned.set(element, element.style.position); element.style.position = 'relative' }
+    const rect = element.getBoundingClientRect()
+    ripple.style.left = `${x - rect.left}px`; ripple.style.top = `${y - rect.top}px`
+    element.appendChild(ripple); temporary.add(ripple)
+    const timer = window.setTimeout(() => { ripple.remove(); temporary.delete(ripple); timers.delete(timer); if (positioned.has(element) && !element.querySelector('.hades-touch-ripple')) { element.style.position = positioned.get(element)!; positioned.delete(element) } }, 720)
+    timers.add(timer)
   }
-  window.addEventListener('pointerdown', onTouch, { passive: true, capture: true })
-  return () => window.removeEventListener('pointerdown', onTouch, true)
+  const onPointer = (event: PointerEvent) => {
+    activated = true
+    const target = event.target instanceof Element ? event.target.closest<HTMLElement>(TAP_SELECTOR) : null
+    if (!target || target.closest('[inert]') || target.matches(':disabled')) return
+    pulse(target, event.clientX, event.clientY)
+    if (event.pointerType === 'touch') haptic(target.closest('.nav-helmet') ? 6 : target.matches('a[href]') ? 11 : 8)
+  }
+  const onKey = (event: KeyboardEvent) => {
+    if (event.repeat || !['Enter', ' '].includes(event.key)) return
+    activated = true
+    const target = event.target instanceof Element ? event.target.closest<HTMLElement>(TAP_SELECTOR) : null
+    if (!target || target.closest('[inert]')) return
+    const rect = target.getBoundingClientRect(); pulse(target, rect.left + rect.width / 2, rect.top + rect.height / 2); haptic(6)
+  }
+  const sections = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!activated || !entry.isIntersecting || entry.target.closest('[inert]')) continue
+      const now = performance.now()
+      if (entry.target.id !== lastSection && now - lastArrival > 900) { lastSection = entry.target.id; lastArrival = now; haptic(5) }
+    }
+  }, { threshold: .18, rootMargin: '-10% 0px -20% 0px' })
+  document.querySelectorAll('.scroll-section').forEach(section => sections.observe(section))
+  window.addEventListener('pointerdown', onPointer, { passive: true, capture: true })
+  window.addEventListener('keydown', onKey, true)
+  return () => {
+    window.removeEventListener('pointerdown', onPointer, true); window.removeEventListener('keydown', onKey, true)
+    sections.disconnect(); timers.forEach(timer => window.clearTimeout(timer)); temporary.forEach(element => element.remove()); positioned.forEach((value, element) => { element.style.position = value }); positioned.clear()
+  }
 }
 
 /**

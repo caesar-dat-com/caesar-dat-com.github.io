@@ -1,4 +1,5 @@
-import { type ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
+import CardShatter from './CardShatter'
 import { motion } from 'framer-motion'
 
 interface LaunchTimelineProps {
@@ -17,6 +18,7 @@ export function TimelineEntry({
   delay?: number
   className?: string
 }) {
+  const cardRef = useRef<HTMLDivElement>(null)
   return (
     <motion.div
       initial={{ opacity: 0, x: -20 }}
@@ -28,9 +30,10 @@ export function TimelineEntry({
       {/* Timeline dot */}
       <div className={`timeline-dot ${isActive ? 'active' : ''}`} />
       {/* Timeline line extends via CSS */}
-      <div className="glass-card p-5 rounded-2xl">
+      <div ref={cardRef} className="glass-card p-5 rounded-2xl">
+        <CardShatter cardRef={cardRef} />
         <span className="card-glow" aria-hidden="true" />
-        {children}
+        <div data-card-content>{children}</div>
       </div>
     </motion.div>
   )

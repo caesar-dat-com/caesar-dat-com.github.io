@@ -1,0 +1,1 @@
+export default {"width":160,"height":160,"columns":2,"drawings":4,"duration":360,"timeline":[{"drawing":0,"start":0,"duration":90},{"drawing":1,"start":90,"duration":90},{"drawing":2,"start":180,"duration":90},{"drawing":3,"start":270,"duration":90}]}

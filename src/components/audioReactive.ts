@@ -1,0 +1,85 @@
+import { useSyncExternalStore } from 'react'
+import { haptic } from './haptics'
+import { getEffectsPreferences } from './effectsPreferences'
+
+export const AUDIO_BEAT_EVENT = 'hades:audio-beat'
+type AudioState = { status: 'off' | 'requesting' | 'on' | 'error'; message: string }
+let state: AudioState = { status: 'off', message: '' }
+const listeners = new Set<() => void>()
+const publish = (value: AudioState) => { state = value; listeners.forEach(listener => listener()) }
+let generation = 0, frame = 0
+let stream: MediaStream | null = null, context: AudioContext | null = null, source: MediaStreamAudioSourceNode | null = null
+const motionAllowed = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && getEffectsPreferences().motion
+
+export function stopAudioReactive() {
+  generation++; cancelAnimationFrame(frame); frame = 0
+  source?.disconnect(); source = null
+  stream?.getTracks().forEach(track => track.stop()); stream = null
+  if (context) { void context.close().catch(() => {}); context = null }
+  document.documentElement.style.removeProperty('--hades-audio-level')
+  document.body.removeAttribute('data-audio-active')
+  publish({ status: 'off', message: '' })
+}
+
+/** Explicit opt-in; only amplitude is analysed locally. No recording or network transmission. */
+export async function startAudioReactive() {
+  if (state.status === 'on' || state.status === 'requesting') return
+  if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
+    publish({ status: 'error', message: 'Este navegador no permite activar el micrófono aquí.' }); return
+  }
+  const request = ++generation
+  publish({ status: 'requesting', message: 'Esperando permiso del micrófono' })
+  let acquired: MediaStream | null = null, audio: AudioContext | null = null
+  try {
+    audio = new AudioContext(); context = audio
+    // Resume in the initiating gesture, before awaiting the permission prompt (mobile browsers).
+    await audio.resume()
+    if (request !== generation) { if (audio.state !== 'closed') await audio.close(); return }
+    acquired = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false })
+    if (request !== generation || document.hidden || !motionAllowed()) {
+      acquired.getTracks().forEach(track => track.stop()); if (audio.state !== 'closed') await audio.close();
+      if (request === generation) publish({ status: 'off', message: '' })
+      return
+    }
+    stream = acquired; context = audio
+    source = audio.createMediaStreamSource(acquired)
+    const analyser = audio.createAnalyser(); analyser.fftSize = 1024; analyser.smoothingTimeConstant = .65
+    source.connect(analyser) // Intentionally not connected to speakers.
+    const samples = new Float32Array(analyser.fftSize)
+    let envelope = 0, baseline = .018, previous = 0, lastBeat = -Infinity, lastDraw = 0
+    publish({ status: 'on', message: 'El cielo escucha. El audio se procesa solo en tu dispositivo.' })
+    document.body.dataset.audioActive = 'true'
+    acquired.getAudioTracks().forEach(track => track.addEventListener('ended', () => { if (request === generation) stopAudioReactive() }, { once: true }))
+    const tick = (now: number) => {
+      if (request !== generation) return
+      frame = requestAnimationFrame(tick)
+      if (now - lastDraw < 1000 / 30) return
+      lastDraw = now
+      analyser.getFloatTimeDomainData(samples)
+      let sum = 0
+      for (const sample of samples) sum += sample * sample
+      const rms = Math.sqrt(sum / samples.length)
+      const energy = Math.min(1, rms * 3.8)
+      envelope += (energy - envelope) * (energy > envelope ? .38 : .12)
+      baseline += (energy - baseline) * .025
+      document.documentElement.style.setProperty('--hades-audio-level', envelope.toFixed(3))
+      if (energy > Math.max(.055, baseline * 1.3) && energy > previous * 1.04 && now - lastBeat >= 480) {
+        lastBeat = now
+        const strength = Math.min(1, .25 + energy)
+        window.dispatchEvent(new CustomEvent(AUDIO_BEAT_EVENT, { detail: { strength, level: envelope } }))
+        haptic(Math.round(8 + strength * 24))
+      }
+      previous = energy
+    }
+    frame = requestAnimationFrame(tick)
+  } catch (error) {
+    acquired?.getTracks().forEach(track => track.stop())
+    if (audio && audio.state !== 'closed') void audio.close().catch(() => {})
+    if (request !== generation) return
+    source?.disconnect(); source = null; stream = null; context = null
+    const name = error instanceof DOMException ? error.name : ''
+    publish({ status: 'error', message: name === 'NotAllowedError' ? 'Permiso de micrófono denegado. Puedes volver a intentarlo.' : name === 'NotFoundError' ? 'No se encontró un micrófono.' : 'No se pudo activar el micrófono. Vuelve a intentarlo.' })
+  }
+}
+const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } }
+export const useAudioReactive = () => useSyncExternalStore(subscribe, () => state)

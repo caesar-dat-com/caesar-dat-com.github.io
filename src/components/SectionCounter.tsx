@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
+import { SECTION_IDS as SECTIONS, useActiveSection } from './useActiveSection'
 import { motion, AnimatePresence } from 'framer-motion'
 
-const SECTIONS = ['hero', 'stack', 'experience', 'projects', 'education', 'certs', 'contact']
 const TOTAL = SECTIONS.length
 
 export default function SectionCounter() {
-  const [activeIndex, setActiveIndex] = useState(0)
+  const activeIndex = SECTIONS.indexOf(useActiveSection())
   const [isLunar, setIsLunar] = useState(false)
 
   // Check theme
@@ -15,27 +15,6 @@ export default function SectionCounter() {
     const obs = new MutationObserver(check)
     obs.observe(document.body, { attributes: true, attributeFilter: ['class'] })
     return () => obs.disconnect()
-  }, [])
-
-  useEffect(() => {
-    const sections = SECTIONS.map(id => document.getElementById(id))
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const idx = SECTIONS.indexOf(entry.target.id)
-            if (idx !== -1) setActiveIndex(idx)
-          }
-        })
-      },
-      { threshold: 0.3, rootMargin: '-80px 0px -40% 0px' }
-    )
-
-    sections.forEach(section => {
-      if (section) observer.observe(section)
-    })
-
-    return () => observer.disconnect()
   }, [])
 
   // Respect reduced motion

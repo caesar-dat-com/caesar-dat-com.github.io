@@ -1,0 +1,21 @@
+.effects-control { position:relative; display:inline-flex; align-items:center; }
+.effects-trigger { width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--color-glass-border); border-radius:50%; color:var(--color-orbital); cursor:pointer; background:var(--color-glass-bg); transition:box-shadow .4s,border-color .4s; }
+.effects-trigger:hover,.effects-trigger[aria-expanded=true] { border-color:var(--color-orbital); box-shadow:0 0 15px var(--glow-2); }
+.effects-panel { position:absolute; right:0; top:calc(100% + 14px); width:245px; padding:10px; border:1px solid var(--color-glass-border); border-radius:14px; background:var(--color-space-800); box-shadow:0 12px 38px #05070d66; z-index:1100; animation:effects-panel-enter .35s ease both; }
+.effects-panel button { display:flex; width:100%; gap:15px; justify-content:space-between; align-items:center; padding:12px 10px; border:0; border-radius:8px; background:transparent; color:var(--color-text-primary); cursor:pointer; font:12px var(--font-body); transition:background .3s,color .3s; }
+.effects-panel button:hover,.effects-panel button:focus-visible { background:var(--accent-fill); color:var(--color-orbital); }
+.effects-panel button:disabled { opacity:.4; cursor:default; }
+.effects-panel button span { color:var(--color-orbital); }
+.effects-panel p { margin:8px 10px 2px; font:10px var(--font-body); color:var(--color-text-tertiary); line-height:1.5; }
+@keyframes effects-panel-enter { from { opacity:0; translate:0 -5px; } to { opacity:1; translate:0 0; } }
+.hades-touch-ripple { position:absolute!important; pointer-events:none!important; width:20px; height:20px; border:1px solid var(--color-orbital); border-radius:50%; color:var(--color-sls); font:11px monospace; display:grid; place-items:center; z-index:8; animation:hades-touch-wave .7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes hades-touch-wave { from { opacity:.65; transform:translate(-50%,-50%) scale(.4); } to { opacity:0; transform:translate(-50%,-50%) scale(3.8); } }
+.skill-orbit,.soft-skill-tag,.contact-link { transition:translate .45s var(--ease-apple),border-color .45s,box-shadow .45s,color .45s; }
+.skill-orbit:hover,.soft-skill-tag:hover,.contact-link:hover { translate:0 -3px; box-shadow:0 6px 22px var(--glow-2); }
+.glass-card:focus-within,.mission-patch:focus-within { border-color:var(--color-orbital); box-shadow:0 0 28px var(--glow-2); }
+.nav-link:focus-visible,.effects-trigger:focus-visible { outline:2px solid var(--color-orbital); outline-offset:4px; }
+@media(prefers-reduced-motion:reduce) {
+  .effects-panel { animation:none; }
+  .hades-touch-ripple { display:none; }
+  .skill-orbit:hover,.soft-skill-tag:hover,.contact-link:hover { translate:none; }
+}

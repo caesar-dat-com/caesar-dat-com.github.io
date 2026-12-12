@@ -19,22 +19,22 @@ const LAYERS: NebulaLayer[] = [
   {
     id: 'nebula-1',
     cx: '25%', cy: '35%', rx: '300', ry: '200',
-    color1: 'rgba(255,255,255,0.06)',
-    color2: 'rgba(255,255,255,0.015)',
+    color1: 'rgba(228,202,250,0.06)',
+    color2: 'rgba(228,202,250,0.015)',
     speed: 0.3,
   },
   {
     id: 'nebula-2',
     cx: '70%', cy: '60%', rx: '250', ry: '180',
-    color1: 'rgba(192,138,94,0.045)',
-    color2: 'rgba(120,86,58,0.015)',
+    color1: 'rgba(220,155,205,0.045)',
+    color2: 'rgba(220,155,205,0.015)',
     speed: 0.5,
   },
   {
     id: 'nebula-3',
     cx: '50%', cy: '20%', rx: '350', ry: '150',
-    color1: 'rgba(200,205,215,0.04)',
-    color2: 'rgba(120,125,135,0.015)',
+    color1: 'rgba(140,232,218,0.04)',
+    color2: 'rgba(140,232,218,0.015)',
     speed: 0.7,
   },
 ]
@@ -80,7 +80,7 @@ export default function ParallaxNebula() {
   return (
     <div
       ref={containerRef}
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="hero-nebula pointer-events-none absolute inset-0 overflow-hidden"
       aria-hidden="true"
     >
       {LAYERS.map((layer, i) => (
@@ -100,7 +100,8 @@ export default function ParallaxNebula() {
             <defs>
               <radialGradient id={`grad-${layer.id}`} cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor={layer.color1} />
-                <stop offset="100%" stopColor={layer.color2} />
+                <stop offset="55%" stopColor={layer.color2} />
+                <stop offset="100%" stopColor="transparent" />
               </radialGradient>
             </defs>
             <ellipse

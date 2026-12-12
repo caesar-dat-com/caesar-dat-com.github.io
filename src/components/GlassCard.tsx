@@ -1,3 +1,4 @@
+import CardShatter from './CardShatter'
 import { useRef, useState, useCallback, useEffect, type ReactNode } from 'react'
 import { motion, useMotionValue, useSpring, useTransform, useMotionTemplate } from 'framer-motion'
 import { watchCardGlow } from './cardGlow'
@@ -12,7 +13,7 @@ interface GlassCardProps {
 export default function GlassCard({ children, delay = 0, className = '', glow = false }: GlassCardProps) {
   const cardRef = useRef<HTMLDivElement>(null)
 
-  // La luz plateado → ámbar solo se anima con la tarjeta cerca del viewport.
+  // La luz cian → magenta solo se anima con la tarjeta cerca del viewport.
   useEffect(() => (cardRef.current ? watchCardGlow(cardRef.current) : undefined), [])
   const [isHovered, setIsHovered] = useState(false)
   const [isLunar, setIsLunar] = useState(false)
@@ -43,9 +44,9 @@ export default function GlassCard({ children, delay = 0, className = '', glow = 
   const shadowY = useTransform(springRotateX, [-8, 8], [-10, 10])
 
   // Gradientes reactivos — useMotionTemplate sí se re-evalúa en cada frame
-  const glowBg = useMotionTemplate`radial-gradient(340px circle at ${springX}px ${springY}px, rgba(255,255,255,0.09), transparent 65%)`
-  const sheenBg = useMotionTemplate`radial-gradient(240px circle at ${springX}px ${springY}px, rgba(255,255,255,0.09), transparent 55%)`
-  const lunarGlowBg = useMotionTemplate`radial-gradient(320px circle at ${springX}px ${springY}px, rgba(0,0,0,0.06), transparent 62%)`
+  const glowBg = useMotionTemplate`radial-gradient(340px circle at ${springX}px ${springY}px, rgba(140,232,218,0.08), transparent 65%)`
+  const sheenBg = useMotionTemplate`radial-gradient(240px circle at ${springX}px ${springY}px, rgba(220,155,205,0.08), transparent 55%)`
+  const lunarGlowBg = useMotionTemplate`radial-gradient(320px circle at ${springX}px ${springY}px, rgba(109,63,141,0.06), transparent 62%)`
   const boxShadow = useMotionTemplate`${shadowX}px ${shadowY}px 34px rgba(0,0,0,0.32)`
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -87,6 +88,7 @@ export default function GlassCard({ children, delay = 0, className = '', glow = 
         rotateY: springRotateY,
       }}
     >
+      <CardShatter cardRef={cardRef} />
       <span className="trace-border" aria-hidden="true" />
       {/* Halo que sigue al cursor */}
       {(glow || isHovered) && (
@@ -121,9 +123,9 @@ export default function GlassCard({ children, delay = 0, className = '', glow = 
         />
       )}
 
-      {/* Glow plateado → ámbar (CSS .card-glow); debajo del contenido */}
+      {/* Glow cian → magenta (CSS .card-glow); debajo del contenido */}
       <span className="card-glow" aria-hidden="true" />
-      <div className="relative z-10" style={{ transform: 'translateZ(28px)' }}>{children}</div>
+      <div data-card-content className="relative z-10" style={{ transform: 'translateZ(28px)' }}>{children}</div>
     </motion.div>
   )
 }

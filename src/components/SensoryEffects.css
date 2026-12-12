@@ -1,0 +1,10 @@
+.audio-resonance { position:fixed; inset:0; z-index:40; pointer-events:none; opacity:0; border:1px solid var(--color-orbital); border-radius:24px; background:radial-gradient(ellipse at 100% 45%,var(--glow-2),transparent 53%),radial-gradient(ellipse at 0 80%,var(--glow-3),transparent 45%); box-shadow:inset 0 0 90px var(--glow-2); }
+.audio-meter { display:inline-flex; gap:2px; height:14px; align-items:center; }
+.audio-meter i { width:2px; height:calc(3px + var(--hades-audio-level,0)*11px); background:var(--color-orbital); border-radius:2px; transition:height .1s; }
+.audio-meter i:nth-child(2n) { height:calc(3px + var(--hades-audio-level,0)*7px); }
+.effects-panel .audio-note { margin-top:4px; font-size:10px; }
+body[data-audio-active] .sky { filter:brightness(calc(1 + var(--hades-audio-level,0)*.22)); }
+/* One atmosphere spans the page; the hero no longer ends in a rectangular background band. */
+.aurora-container { position:fixed; }
+.hero-nebula { -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 48%,transparent 100%); mask-image:linear-gradient(180deg,transparent,#000 18%,#000 48%,transparent 100%); }
+@media(prefers-reduced-motion:reduce) { .audio-resonance { display:none; } body[data-audio-active] .sky { filter:none; } }

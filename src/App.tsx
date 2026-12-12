@@ -1,11 +1,19 @@
+import { restoreAllCrystals } from './components/crystalField'
+import SensoryEffects from './components/SensoryEffects'
+import AuroraEffect from './components/AuroraEffect'
+import { useActiveSection } from './components/useActiveSection'
 import { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 import AsciiSky from './components/AsciiSky'
+import HadesLoader from './components/HadesLoader'
+import { preparePortfolioAssembly } from './components/portfolioAssembly'
+import './components/PortfolioAssembly.css'
 import { installHaptics } from './components/haptics'
 import ThemeToggle from './components/ThemeToggle'
+import EffectsControls from './components/EffectsControls'
 import ScrollProgress from './components/ScrollProgress'
 import TelemetryTypewriter from './components/TelemetryTypewriter'
 import TrajectoryLine from './components/TrajectoryLine'
@@ -40,29 +48,8 @@ const NAV_ITEMS = [
 ]
 
 function StickyNav() {
-  const [activeSection, setActiveSection] = useState('hero')
+  const activeSection = useActiveSection()
   const [mobileOpen, setMobileOpen] = useState(false)
-
-  // Track active section via IntersectionObserver
-  useEffect(() => {
-    const sections = NAV_ITEMS.map(item => document.getElementById(item.id))
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id)
-          }
-        })
-      },
-      { threshold: 0.3, rootMargin: '-80px 0px -40% 0px' }
-    )
-
-    sections.forEach(section => {
-      if (section) observer.observe(section)
-    })
-
-    return () => observer.disconnect()
-  }, [])
 
   const scrollTo = useCallback((id: string) => {
     setMobileOpen(false)
@@ -114,9 +101,12 @@ function StickyNav() {
               </button>
             ))}
             <ThemeToggle />
+            <EffectsControls />
           </nav>
 
-          {/* Mobile toggle */}
+          {/* Mobile controls */}
+          <div className="md:hidden flex items-center gap-3">
+          <EffectsControls />
           <button
             className="text-text-primary md:hidden flex h-9 w-9 items-center justify-center"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -128,6 +118,7 @@ function StickyNav() {
               <Menu size={22} strokeWidth={1.6} className={mobileOpen ? '' : 'is-on'} />
             </span>
           </button>
+          </div>
         </div>
       </header>
 
@@ -165,6 +156,8 @@ function StickyNav() {
 }
 
 export default function App() {
+  const [welcomeOpen, setWelcomeOpen] = useState(true)
+  const [building, setBuilding] = useState(false)
   // Initialize theme (toggle, no solo add: así también vuelve a oscuro si cambió)
   useEffect(() => {
     document.body.classList.toggle('lunar', localStorage.getItem('theme') === 'lunar')
@@ -181,6 +174,8 @@ export default function App() {
 
   // GSAP ScrollTrigger setup for section reveals
   const containerRef = useRef<HTMLDivElement>(null)
+  const assemblyRef = useRef<ReturnType<typeof preparePortfolioAssembly> | null>(null)
+  useEffect(() => () => assemblyRef.current?.dispose(), [])
 
   useEffect(() => {
     // Kill all existing ScrollTriggers
@@ -261,9 +256,37 @@ export default function App() {
     }
   }, [])
 
+  const completeWelcome = useCallback(() => {
+    assemblyRef.current?.finish()
+    setBuilding(false)
+    setWelcomeOpen(false)
+    window.requestAnimationFrame(() => {
+      containerRef.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
+      ScrollTrigger.refresh()
+    })
+  }, [])
+
+  const assemblePortfolio = useCallback(() => {
+    if (!containerRef.current) return []
+    assemblyRef.current?.dispose()
+    assemblyRef.current = preparePortfolioAssembly(containerRef.current)
+    setBuilding(true)
+    return assemblyRef.current.targets
+  }, [])
+
+  const replayWelcome = useCallback(() => {
+    restoreAllCrystals()
+    assemblyRef.current?.dispose(); assemblyRef.current = null
+    window.scrollTo(0, 0)
+    setBuilding(false); setWelcomeOpen(true)
+  }, [])
+
   return (
-    <div className="app-container" ref={containerRef}>
-      <AsciiSky />
+    <>
+    <SensoryEffects active={!welcomeOpen} />
+    {welcomeOpen && <HadesLoader onComplete={completeWelcome} onAssemble={assemblePortfolio} />}
+    <div className={`app-container ${welcomeOpen ? building ? 'portfolio--assembling' : 'portfolio--waiting' : 'portfolio--ready'}`} ref={containerRef} inert={welcomeOpen} aria-hidden={welcomeOpen || undefined}>
+      {(!welcomeOpen || building) && <><AuroraEffect /><AsciiSky /></>}
       <CursorSpotlight />
       <HUDCursor />
       <StickyNav />
@@ -301,9 +324,11 @@ export default function App() {
             <a href={`mailto:${EMAIL}`} aria-label="Email" className="icon-inline nav-link hover:text-orbital transition-colors">
               <Mail size={15} strokeWidth={1.6} /> Email
             </a>
+            <button type="button" onClick={replayWelcome} className="nav-link hover:text-orbital transition-colors">Repetir entrada de Hades</button>
           </div>
         </div>
       </footer>
     </div>
+    </>
   )
 }

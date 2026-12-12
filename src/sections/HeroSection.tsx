@@ -7,7 +7,6 @@ import HUDBracket from '../components/HUDBracket'
 import MagneticButton from '../components/MagneticButton'
 import TelemetryTypewriter from '../components/TelemetryTypewriter'
 import ParallaxNebula from '../components/ParallaxNebula'
-import AuroraEffect from '../components/AuroraEffect'
 import { Mail, GithubIcon, LinkedinIcon } from '../components/icons'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -97,8 +96,6 @@ export default function HeroSection() {
 
   return (
     <section id="hero" ref={heroRef} className="scroll-section hero relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Aurora Borealis */}
-      <AuroraEffect />
       {/* Parallax Nebula Layers */}
       <ParallaxNebula />
 
