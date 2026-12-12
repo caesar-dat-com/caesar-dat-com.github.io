@@ -1,11 +1,12 @@
 {
-  "version": "hades-audio-crystal-v1",
-  "sourceCommit": "2163e92c9b41e8a7db9215f9cc5dcfa149a8f915",
+  "version": "hades-violet-auto-mic-v2",
+  "sourceCommit": "3c3366bd4264c63a077ee2b9c62c0f4c71882af5",
   "features": [
-    "ascii-loading-crescendo",
-    "microphone-opt-in",
+    "violet-magenta-palette",
+    "automatic-microphone-permission",
+    "safari-audio-gesture-recovery",
+    "honest-vibration-capability",
     "floating-glass-ascii",
-    "continuous-atmosphere",
     "giant-mobile-sky"
   ]
 }
