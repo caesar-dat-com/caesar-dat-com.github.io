@@ -532,7 +532,8 @@ export default function AsciiSky() {
       canvas!.height = Math.round(H * dpr)
 
       const narrow = W < 760
-      fontPx = (narrow ? clamp(W / 64 / 0.6, 9, 11) : 11.5) + boost
+      // Rejilla fina: letras pequeñas → más caracteres en la luna y las estrellas → más detalle.
+      fontPx = (narrow ? clamp(W / 52, 7, 8.5) : 8.5) + boost
       ctx!.font = `${fontPx}px ${FONT_STACK}`
       cw = ctx!.measureText('M').width || fontPx * 0.6
       ch = fontPx * 1.18
