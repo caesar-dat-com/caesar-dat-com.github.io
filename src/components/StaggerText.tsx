@@ -49,12 +49,14 @@ export default function StaggerText({
         justifyContent: JUSTIFY[align],
       }}
       aria-label={text}
+      data-fracture=""
     >
       {characters.map((char, i) => (
         // El wrapper recorta: la letra sube desde debajo de su propia línea base
         <span
           key={i}
           aria-hidden="true"
+          className="glyph"
           style={{
             display: 'inline-block',
             overflow: 'hidden',

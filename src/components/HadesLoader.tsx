@@ -148,7 +148,7 @@ export default function HadesLoader({ onComplete, onAssemble }: Props) {
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">{paused ? <path d="m9 5 10 7-10 7Z" /> : <path d="M8 5v14M16 5v14" />}</svg>
         </button>}
         {!reduced && <button type="button" data-audio-control onClick={toggleAudioReactive} aria-label={audioControlLabel(audio.status)} aria-pressed={audio.status === 'on' || audio.status === 'ready'}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 18v4m-4 0h8" /></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></svg>
         </button>}
         {supportsVibration && !reduced && <button disabled={assembling} type="button" onClick={toggleVibration} aria-label={vibration ? 'Desactivar háptica' : 'Activar háptica'} aria-pressed={vibration}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><rect x="8" y="5" width="8" height="14" rx="2" /><path d="m4 7-2 3 2 4-2 3m18-10 2 3-2 4 2 3" /></svg>

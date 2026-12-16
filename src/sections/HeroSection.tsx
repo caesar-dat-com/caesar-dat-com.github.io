@@ -8,6 +8,7 @@ import MagneticButton from '../components/MagneticButton'
 import TelemetryTypewriter from '../components/TelemetryTypewriter'
 import ParallaxNebula from '../components/ParallaxNebula'
 import { Mail, GithubIcon, LinkedinIcon } from '../components/icons'
+import { Glyphs } from '../components/beatFx'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -115,6 +116,8 @@ export default function HeroSection() {
           {/* Name — massive typography */}
           <h1
             className="text-shimmer mb-4"
+            aria-label={`${p.firstName} ${p.lastName}`}
+            data-fracture=""
             style={{
               fontFamily: 'var(--font-heading)',
               fontSize: 'clamp(4rem, 10vw, 9rem)',
@@ -123,9 +126,9 @@ export default function HeroSection() {
               lineHeight: 1.05,
             }}
           >
-            {p.firstName}
+            <Glyphs text={p.firstName} />
             <br />
-            <span style={{ color: 'var(--color-orbital)' }}>{p.lastName}</span>
+            <span style={{ color: 'var(--color-orbital)' }}><Glyphs text={p.lastName} /></span>
           </h1>
 
           {/* Headline with typewriter */}

@@ -10,7 +10,7 @@
 
 @theme {
   /* --- Deep Space Backgrounds --- */
-  --color-space-900: #05070d;
+  --color-space-900: #000000;
   --color-space-800: #0c0d18;
   --color-space-700: #191725;
   --color-space-600: #211d30;
@@ -71,7 +71,7 @@
   --fx-blur-20: blur(20px);
   --fx-blur-30: blur(30px);
   --fx-blur-12: blur(12px);
-  --bg-rgb: 5, 7, 13;
+  --bg-rgb: 0, 0, 0;
 }
 
 body.lunar {
@@ -1998,4 +1998,38 @@ body.lunar .card-glow:before {
 }
 
 @media (prefers-reduced-motion: reduce) {
+}
+
+/* ===== Golpes de la canción (SensoryEffects + beatFx). El rojo solo vive aquí y solo dura el golpe. ===== */
+:root {
+  --beat-red: #ff2b3d;
+  --beat-spark: #ffd6dc;
+  --beat-cold: var(--hades-violet);
+}
+/* Tema claro: el golpe usa el acento lunar, nunca rojo. */
+body.lunar {
+  --beat-red: var(--hades-violet);
+  --beat-spark: var(--hades-magenta);
+}
+.glyph { display: inline-block; }
+/* Tinta de la onda lunar: la misma luz de la luna, nunca roja (el rojo solo en el golpe fuerte). */
+:root { --wave-ink: rgb(228 202 250); }
+body.lunar { --wave-ink: rgb(104 77 128); }
+/* Objeto alcanzado por el frente: realce de 1 px, sin animar sombras (repaint corto, no por cuadro). */
+.wave-hit {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wave-ink) 42%, transparent),
+              0 0 16px color-mix(in srgb, var(--wave-ink) 14%, transparent);
+}
+/* Mientras se rompe, el glifo se pinta sólido: un glifo transformado no siempre entra en el recorte del degradado. */
+.glyph { transition: -webkit-text-fill-color .12s linear; }
+.is-fracturing .glyph { -webkit-text-fill-color: var(--color-text-primary); }
+.beat-burst { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+.beat-hit { animation: beat-hit .22s ease-out; }
+@keyframes beat-hit {
+  from { box-shadow: 0 0 14px color-mix(in srgb, var(--beat-red) 32%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beat-burst { display: none; }
+  .beat-hit { animation: none; }
+  .wave-hit { box-shadow: none; }
 }

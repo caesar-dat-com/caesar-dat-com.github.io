@@ -37,6 +37,33 @@ export function haptic(pattern: number | number[], priority = false): boolean {
   }
 }
 
+/**
+ * Háptica del RITMO: un pulso por golpe de la canción, proporcional a su fuerza.
+ *
+ * Presupuesto propio (no toca el de los toques): mínimo 90 ms entre pulsos y como mucho
+ * 140 ms de vibración por cada segundo, con ventana deslizante real — el presupuesto de
+ * `haptic()` se agota con una fuente continua porque solo se reinicia tras 1,6 s de silencio.
+ */
+const BEAT_WINDOW_MS = 1000
+const BEAT_BUDGET_MS = 140
+const BEAT_GAP_MS = 90
+const beatPulses: { time: number; ms: number }[] = []
+
+export function beatHaptic(strength: number): boolean {
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false
+  if (reducedMotion() || !getEffectsPreferences().haptics) return false
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return false
+  const now = performance.now()
+  while (beatPulses.length && now - beatPulses[0].time > BEAT_WINDOW_MS) beatPulses.shift()
+  if (beatPulses.length && now - beatPulses[beatPulses.length - 1].time < BEAT_GAP_MS) return false
+  // 8 ms en un golpe flojo, 30 ms en uno fuerte: se siente el compás sin zumbido continuo.
+  const ms = Math.round(8 + Math.min(1, Math.max(0, strength)) * 22)
+  const used = beatPulses.reduce((total, pulse) => total + pulse.ms, 0)
+  if (used + ms > BEAT_BUDGET_MS) return false
+  beatPulses.push({ time: now, ms })
+  try { return navigator.vibrate(strength >= .55 ? [ms, 24, Math.round(ms / 2)] : ms) } catch { return false }
+}
+
 /** Delegated feedback for navigation, links, cards and skill tags throughout the site. */
 const TAP_SELECTOR = 'button, a[href], .glass-card, .mission-patch, .skill-orbit, .soft-skill-tag'
 export function installHaptics(): () => void {
