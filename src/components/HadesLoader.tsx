@@ -143,6 +143,7 @@ export default function HadesLoader({ onComplete, onAssemble }: Props) {
       <div className="hades-loader__vignette" aria-hidden="true" />
       <span className="hades-loader__accessible" role="status">{assembling ? 'Construyendo el portfolio' : ready ? 'Animación de carga' : 'Cargando'}</span>
       <div className="hades-loader__accessible" role="progressbar" aria-label="Animación de bienvenida" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} />
+      {!reduced && audio.status === 'ready' && <button type="button" data-audio-control className="hades-loader__audio-cue" onClick={toggleAudioReactive}>Toca para oir la cancion</button>}
       <div className="hades-loader__icon-controls">
         {!reduced && <button disabled={assembling} type="button" onClick={togglePause} aria-label={paused ? 'Reanudar animación' : 'Pausar animación'} aria-pressed={paused}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">{paused ? <path d="m9 5 10 7-10 7Z" /> : <path d="M8 5v14M16 5v14" />}</svg>

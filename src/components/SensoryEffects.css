@@ -10,3 +10,5 @@ body[data-audio-active] .sky { filter:brightness(calc(1 + var(--hades-audio-leve
 @media(prefers-reduced-motion:reduce) { .audio-resonance { display:none; } body[data-audio-active] .sky { filter:none; } }
 
 .effects-trigger[data-audio=on]::after { content:''; position:absolute; top:1px; right:1px; width:6px; height:6px; background:var(--color-sls); border-radius:50%; box-shadow:0 0 9px var(--color-sls); }
+
+.effects-trigger[data-audio=ready]::after { content:''; position:absolute; top:1px; right:1px; width:6px; height:6px; background:var(--color-orbital); border-radius:50%; box-shadow:0 0 9px var(--color-orbital); animation:hades-audio-cue 1.6s ease-in-out infinite; }

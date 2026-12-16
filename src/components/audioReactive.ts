@@ -35,6 +35,8 @@ const BEAT = {
 const HISTORY = 128
 
 let generation = 0, frame = 0
+/** Permite que un gesto confirme el arranque sin reiniciar el grafo. */
+let confirmStarted: (() => void) | null = null
 let element: HTMLAudioElement | null = null
 let context: AudioContext | null = null
 let source: MediaElementAudioSourceNode | null = null
@@ -52,6 +54,8 @@ function ensureGraph() {
     element = new Audio(trackUrl)
     element.loop = true
     element.preload = 'auto'
+    element.autoplay = true
+    element.setAttribute('playsinline', '')
     element.volume = .85
   }
   if (!context) {
@@ -100,14 +104,24 @@ export async function startAudioReactive(automatic = false) {
     // Autoplay bloqueado: el primer toque o tecla lo reanuda desde resumeAudioReactive().
     publish({ status: 'ready', message: 'Toca la pantalla para que suene la canción.' })
     document.body.dataset.audioActive = 'false'
+    // Plan B: arrancar en silencio (eso sí lo permiten todos los navegadores) para que el
+    // primer gesto solo tenga que quitar el silencio y la canción suene sin espera de carga.
+    if (media.paused) { media.muted = true; void media.play().catch(() => {}) }
   }
   const started = () => {
     if (request !== generation) return
     if (document.hidden || !motionAllowed()) { media.pause(); return }
+    // Suena el reloj, no el altavoz: con el elemento en silencio o el contexto suspendido
+    // (Chrome lo deja así hasta el primer gesto) la canción todavía no se oye.
+    if (media.muted || audio.state !== 'running') { blocked(); return }
     publish({ status: 'on', message: 'Suena la canción del sitio; su ritmo mueve los efectos.' })
     document.body.dataset.audioActive = 'true'
   }
+  confirmStarted = started
   media.addEventListener('playing', started)
+  // El contexto puede pasar a «running» más tarde (tras el gesto): ahí se confirma el arranque.
+  audio.onstatechange = () => { if (audio.state === 'running' && !media.paused && !media.muted) started() }
+  media.muted = false
   void media.play().then(() => { if (!media.paused) started() }, blocked)
   // Si en 1,5 s no ha empezado a sonar, se muestra el aviso de «toca para activar».
   window.setTimeout(blocked, 1500)
@@ -153,7 +167,15 @@ export const useAudioReactive = () => useSyncExternalStore(subscribe, () => stat
 
 /** Called synchronously from a tap/key so the browser accepts the playback. */
 export function resumeAudioReactive() {
-  if (state.status === 'ready') {
+  // Caso normal tras el plan B: la canción ya corre en silencio; basta con quitarlo.
+  if (element && !element.paused && (element.muted || (context && context.state !== 'running')) && (state.status === 'ready' || state.status === 'requesting')) {
+    element.muted = false
+    if (context && context.state !== 'running') void context.resume().then(() => confirmStarted?.(), () => {})
+    void element.play().catch(() => {})
+    if (!element.paused && !element.muted) confirmStarted?.()
+    return
+  }
+  if (state.status === 'ready' || state.status === 'requesting') {
     generation++ // La espera anterior queda cancelada: manda este gesto.
     publish({ status: 'off', message: '' })
     void startAudioReactive(true)
@@ -161,6 +183,31 @@ export function resumeAudioReactive() {
   }
   if (context && context.state !== 'closed' && state.status === 'on') void context.resume().catch(() => {})
   else if (wantsAudioReactive() && state.status === 'off') void startAudioReactive(true)
+}
+
+/**
+ * La canción debe sonar desde la entrada: se intenta nada más cargar y, si el navegador
+ * exige un gesto, CUALQUIER interacción (toque, clic, tecla, rueda, scroll) la suelta.
+ * Los oyentes se retiran solos en cuanto suena.
+ */
+const UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'click', 'touchstart', 'touchend', 'keydown', 'wheel', 'scroll'] as const
+let unlockInstalled = false
+export function installAudioUnlock() {
+  if (unlockInstalled) return
+  unlockInstalled = true
+  const unlock = (event: Event) => {
+    if (event.target instanceof Element && event.target.closest('[data-audio-control]')) return
+    if (!wantsAudioReactive()) return
+    resumeAudioReactive()
+    if (state.status === 'on') UNLOCK_EVENTS.forEach(name => window.removeEventListener(name, unlock, true))
+  }
+  UNLOCK_EVENTS.forEach(name => window.addEventListener(name, unlock, true))
+}
+
+/** Arranque del audio en el primer instante de vida de la página (desde main.tsx). */
+export function bootAudio() {
+  installAudioUnlock()
+  if (wantsAudioReactive()) void startAudioReactive(true)
 }
 export function syncAutomaticAudio() {
   if (document.hidden || !motionAllowed()) { stopAudioReactive(); return }
